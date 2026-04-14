@@ -16,18 +16,8 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
 <style>
-/* ==================== 基礎與動態背景層 ==================== */
-html, body {
-  margin: 0;
-  padding: 0;
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
-  font-family: 'PingFang HK', 'Poppins', sans-serif;
-  touch-action: manipulation;
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-}
+/* ==================== 基礎與動態背景層 (保留原有) ==================== */
+body, html { margin: 0; padding: 0; height: 100vh; width: 100vw; overflow: hidden; font-family: 'PingFang HK', 'Poppins', sans-serif; }
 
 #dynamic-bg {
   position: fixed; inset: 0; z-index: -10; 
@@ -46,15 +36,102 @@ html, body {
   100% { transform: translateY(120vh) translateX(0) rotate(900deg); }
 }
 
-/* ==================== 多層漸變海浪動畫 ==================== */
-.ocean-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 260px; z-index: 5; overflow: hidden; pointer-events: none; }
-.ocean-container::before { content: ""; position: absolute; left: 50%; width: 380vw; height: 380vw; transform: translateX(-50%); bottom: calc(-380vw + 50px); border-radius: 43%; background: rgba(0, 31, 102, 0.9); animation: rotate-wave 14s linear infinite; }
-.ocean-container::after { content: ""; position: absolute; left: 50%; width: 370vw; height: 370vw; transform: translateX(-50%); bottom: calc(-370vw + 90px); border-radius: 44%; background: rgba(0, 109, 198, 0.85); animation: rotate-wave 19s linear infinite; }
-.ocean-container .wave-3 { position: absolute; left: 50%; width: 360vw; height: 360vw; transform: translateX(-50%); bottom: calc(-360vw + 130px); border-radius: 45%; background: rgba(10, 120, 160, 0.487); animation: rotate-wave 24s linear infinite; }
-.ocean-container .wave-4 { position: absolute; left: 50%; width: 350vw; height: 350vw; transform: translateX(-50%); bottom: calc(-350vw + 170px); border-radius: 46%; background: rgba(50, 182, 202, 0.57); animation: rotate-wave 29s linear infinite; }
-.ocean-container .wave-5 { position: absolute; left: 50%; width: 340vw; height: 340vw; transform: translateX(-50%); bottom: calc(-340vw + 210px); border-radius: 47%; background: rgba(124, 218, 230, 0.464); animation: rotate-wave 34s linear infinite; }
-.ocean-container .wave-6 { position: absolute; left: 50%; width: 330vw; height: 330vw; transform: translateX(-50%); bottom: calc(-330vw + 250px); border-radius: 48%; background: rgba(188, 255, 244, 0.473); animation: rotate-wave 39s linear infinite; }
-@keyframes rotate-wave { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
+/* ==================== 多層漸變海浪動畫 (藍綠白清爽通透風 · 前低後高) ==================== */
+.ocean-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 260px;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 層1（最前）最低 */
+.ocean-container::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 380vw;
+  height: 380vw;
+  transform: translateX(-50%);
+  bottom: calc(-380vw + 50px);
+  border-radius: 43%;
+  background: rgba(0, 31, 102, 0.9);
+  animation: rotate-wave 14s linear infinite;
+}
+
+/* 層2 稍高 */
+.ocean-container::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 370vw;
+  height: 370vw;
+  transform: translateX(-50%);
+  bottom: calc(-370vw + 90px);
+  border-radius: 44%;
+  background: rgba(0, 109, 198, 0.85);
+  animation: rotate-wave 19s linear infinite;
+}
+
+/* 層3 再高 */
+.ocean-container .wave-3 {
+  position: absolute;
+  left: 50%;
+  width: 360vw;
+  height: 360vw;
+  transform: translateX(-50%);
+  bottom: calc(-360vw + 130px);
+  border-radius: 45%;
+  background: rgba(10, 120, 160, 0.487);
+  animation: rotate-wave 24s linear infinite;
+}
+
+/* 層4 更高 */
+.ocean-container .wave-4 {
+  position: absolute;
+  left: 50%;
+  width: 350vw;
+  height: 350vw;
+  transform: translateX(-50%);
+  bottom: calc(-350vw + 170px);
+  border-radius: 46%;
+  background: rgba(50, 182, 202, 0.57);
+  animation: rotate-wave 29s linear infinite;
+}
+
+/* 層5 再更高 */
+.ocean-container .wave-5 {
+  position: absolute;
+  left: 50%;
+  width: 340vw;
+  height: 340vw;
+  transform: translateX(-50%);
+  bottom: calc(-340vw + 210px);
+  border-radius: 47%;
+  background: rgba(124, 218, 230, 0.464);
+  animation: rotate-wave 34s linear infinite;
+}
+
+/* 層6（最後）最高 */
+.ocean-container .wave-6 {
+  position: absolute;
+  left: 50%;
+  width: 330vw;
+  height: 330vw;
+  transform: translateX(-50%);
+  bottom: calc(-330vw + 250px);
+  border-radius: 48%;
+  background: rgba(188, 255, 244, 0.473);
+  animation: rotate-wave 39s linear infinite;
+}
+
+@keyframes rotate-wave {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to   { transform: translateX(-50%) rotate(360deg); }
+}
 
 /* ==================== 頁面視圖與切換 ==================== */
 #main-content { display: none; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; }
@@ -62,16 +139,16 @@ html, body {
 .page-view.active { display: flex; animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 
-/* ==================== 底部導航欄 ==================== */
+/* ==================== 底部導航欄 (新增) ==================== */
 .bottom-nav { position: fixed; bottom: max(25px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: 380px; max-width: 95vw; height: 70px; background: #1f2937; border-radius: 35px; z-index: 9000; display: none; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
 .bottom-nav ul { display: flex; width: 100%; padding: 0; margin: 0; position: relative; }
 .bottom-nav ul li { position: relative; list-style: none; width: 25%; height: 70px; z-index: 2; }
 .bottom-nav ul li a { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; text-decoration: none; cursor: pointer; }
 .bottom-nav ul li a .icon { font-size: 1.8em; transition: 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); color: #9ca3af; }
 .bottom-nav ul li.active a .icon { transform: translateY(-30px); color: #fff; }
-.bottom-nav ul li a .text { position: absolute; color: #fff; font-weight: 600; font-size: 0.85em; background: #9f420f; padding: 4px 10px; border-radius: 12px; opacity: 0; transition: 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); pointer-events: none; white-space: nowrap; }
+.bottom-nav ul li a .text { position: absolute; color: #fff; font-weight: 600; font-size: 0.85em; background: #059669; padding: 4px 10px; border-radius: 12px; opacity: 0; transition: 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); pointer-events: none; white-space: nowrap; }
 .bottom-nav ul li.active a .text { opacity: 1; transform: translateY(-60px); }
-.nav-indicator { position: absolute; top: -25px; left: 0; width: 60px; height: 60px; background: #fd7e14; border-radius: 50%; transition: transform 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); z-index: 1; border: 6px solid #ffd1c1; box-sizing: content-box; transform: translateX(10.5px); }
+.nav-indicator { position: absolute; top: -25px; left: 0; width: 60px; height: 60px; background: #059669; border-radius: 50%; transition: transform 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); z-index: 1; border: 6px solid #b3e0d8; box-sizing: content-box; transform: translateX(10.5px); } /* Initial position offset */
 
 /* 語言下拉選單 */
 #language-btn { position: relative; }
@@ -80,11 +157,11 @@ html, body {
 .lang-option { padding: 12px 20px; font-weight: 600; color: #333; cursor: pointer; text-align: center; }
 .lang-option:hover { background-color: rgba(0,0,0,0.05); }
 
-/* ==================== 首頁視圖 ==================== */
+/* ==================== 首頁視圖 (新增) ==================== */
 #home-view { align-items: center; justify-content: center; padding-top: 80px; padding-bottom: 100px; }
 .home-container { background: rgba(255,255,255,0.7); backdrop-filter: blur(15px); border-radius: 24px; padding: 40px; width: 90%; max-width: 800px; max-height: 100%; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.8); }
 
-/* ==================== 指南視圖 & 地圖 ==================== */
+/* ==================== 指南視圖 & 地圖 (融合) ==================== */
 #guide-view { flex-direction: column; justify-content: flex-start; align-items: center; }
 .guide-content-view { display: none; width: 100%; height: 100%; overflow: hidden; }
 .guide-content-view.active { display: block; }
@@ -107,64 +184,62 @@ html, body {
 .route-svg { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .transport-label { position: absolute; background: white; padding: 5px 14px; border-radius: 20px; font-size: clamp(11px, 0.75vw, 13px); font-weight: bold; border: 1.5px solid currentColor; transform: translate(-50%, -50%); z-index: 15; pointer-events: none; }
 
-/* 指南側邊欄 & 文字視圖 */
+/* 指南側邊欄 & 文字視圖 —— 彈出動畫 + 靠左對齊 */
 .itinerary-text-view {
-  position: fixed; inset: 0; z-index: 1000; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 30px 30px 0 0; padding: 120px 24px; box-sizing: border-box; overflow-y: auto; color: #1f2937; display: none; box-shadow: 0 -10px 40px rgba(0,0,0,0.1); animation: slideUp 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-@keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(15%); opacity: 1; } }
-.itinerary-text-view h1 { text-align: left !important; margin-left: 0 !important; padding-left: 0 !important; }
-.itinerary-item { background: rgba(255,255,255,0.9); border-left: 5px solid #10b981; padding: 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: left; }
-
-#guide-sidebar {
   position: fixed;
-  right: 30px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 100;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-top-left-radius: 30px;
+  border-top-right-radius: 30px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding: 120px 24px 120px 24px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  color: #1f2937;
   display: none;
-  flex-direction: column;
-  gap: 15px;
-  background: rgba(255,255,255,0.8);
-  backdrop-filter: blur(8px);
-  padding: 15px;
-  border-radius: 30px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+  /* 彈出動畫 */
+  animation: slideUp 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
-/* 手機版才加上安全區，電腦版不動 */
-@media (max-width: 767px) {
-  #guide-sidebar {
-    bottom: calc(120px + env(safe-area-inset-bottom));
-    top: auto;
-    right: 50%;
-    transform: translateX(50%);
-    flex-direction: row;
+/* 彈出動畫：從下往上滑入 */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(15%);
+    opacity: 1;
   }
 }
 
-.sidebar-btn {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  border: none;
-  background: white;
-  color: #064e3b;
-  font-size: 1.4rem;
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-.sidebar-btn:hover, .sidebar-btn.active {
-  background: #064e3b;
-  color: white;
-  transform: scale(1.1);
+/* 標題靠左對齊 */
+.itinerary-text-view h1 {
+  text-align: left !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
 }
 
-/* ==================== 社群視圖 ==================== */
+.itinerary-item { 
+  background: rgba(255,255,255,0.9); 
+  border-left: 5px solid #10b981; 
+  padding: 20px; 
+  border-radius: 12px; 
+  margin-bottom: 25px; 
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+  text-align: left;
+}
+
+#guide-sidebar { position: fixed; right: 30px; top: 50%; transform: translateY(-50%); z-index: 100; display: none; flex-direction: column; gap: 15px; background: rgba(255,255,255,0.8); backdrop-filter: blur(8px); padding: 15px; border-radius: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+.sidebar-btn { width: 50px; height: 50px; border-radius: 50%; border: none; background: white; color: #064e3b; font-size: 1.4rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.sidebar-btn:hover, .sidebar-btn.active { background: #064e3b; color: white; transform: scale(1.1); }
+
+/* ==================== 社群視圖 (新增) ==================== */
 #community-view { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 120px; padding-bottom: 100px; overflow-y: auto; }
 .community-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(15px); padding: 40px; border-radius: 24px; text-align: center; width: 90%; max-width: 800px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
 #whiteboard { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; width: 100%; }
@@ -172,11 +247,11 @@ html, body {
 .whiteboard-photo:hover { transform: scale(1.05); }
 
 /* ==================== 詳情頁 ==================== */
-#detail-section { position: fixed; inset: 0; background: rgba(241, 255, 210, 0.808); backdrop-filter: blur(10px); z-index: 8000; display: none; opacity: 0; transition: 0.5s; overflow-y: auto; padding-bottom: 50px; }
+#detail-section { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); z-index: 8000; display: none; opacity: 0; transition: 0.5s; overflow-y: auto; padding-bottom: 50px; }
 .audio-guide audio { width: 100%; height: 40px; margin-top: 10px; border-radius: 20px; outline: none; }
 
 /* ==================== AR 相機與成功彈窗 ==================== */
-#camera-modal { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(25px) saturate(180%); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+#camera-modal { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(25px) saturate(180%); -webkit-backdrop-filter: blur(25px) saturate(180%); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; }
 .camera-frame-container { position: relative; width: 85vw; max-width: 450px; aspect-ratio: 3 / 4; background: transparent; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; }
 #camera-video { width: 100%; height: 100%; object-fit: cover; filter: brightness(1.05) contrast(1.1); }
 #camera-filter-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 10; transition: opacity 0.2s; opacity: 1; }
@@ -200,94 +275,11 @@ html, body {
 .modal-close-btn:hover { background: #e2e8f0; transform: rotate(90deg); }
 
 /* Header & Intro */
-/* ==================== 電腦版 Header（原樣不變） ==================== */
-.site-header {
-  position: fixed;
-  top: 30px;
-  left: 40px;
-  z-index: 100;
-  display: none;
-  align-items: center;
-  height: 70px;
-  background: rgba(255,255,255,0.9);
-  backdrop-filter: blur(10px);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-  opacity: 0;
-  transition: opacity 1s;
-}
-.header-accent {
-  width: 12px;
-  height: 100%;
-  background: #064e3b;
-}
-.header-content {
-  padding: 0 25px;
-}
-.site-title {
-  font-size: 22px;
-  font-weight: 900;
-  color: #064e3b;
-  line-height: 1.1;
-  margin:0;
-}
-.site-subtitle {
-  color: #059669;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  font-size: 11px;
-  margin-top: 2px;
-  text-transform: uppercase;
-}
-
-/* ==================== 手機版 Header（風格完全一樣，只是縮小） ==================== */
-@media (max-width: 768px) {
-  .site-header {
-    position: fixed !important;
-    top: 12px !important;
-    left: 20px !important;
-    z-index: 9999 !important;
-    height: 44px !important;
-    background: rgba(255,255,255,0.95) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
-    display: flex !important;
-    align-items: center !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    overflow: hidden !important;
-    transition: all 0.6s ease-out !important;
-  }
-
-  /* 重點：當頁面開始探索後才顯示 */
-  body.journey-started .site-header {
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-
-  .header-accent {
-    width: 5px !important;
-    height: 100% !important;
-    background: #064e3b !important;
-  }
-  .header-content {
-    padding: 0 12px !important;
-  }
-  .site-title {
-    font-size: 16px !important;
-    font-weight: 900 !important;
-    color: #064e3b !important;
-    margin: 0 !important;
-    line-height: 1.1 !important;
-  }
-  .site-subtitle {
-    font-size: 10px !important;
-    color: #059669 !important;
-    margin: 0 !important;
-    letter-spacing: 0.1em !important;
-  }
-}
+.site-header { position: fixed; top: 30px; left: 40px; z-index: 100; display: none; align-items: center; height: 70px; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); opacity: 0; transition: opacity 1s; }
+.header-accent { width: 12px; height: 100%; background: #064e3b; }
+.header-content { padding: 0 25px; }
+.site-title { font-size: 22px; font-weight: 900; color: #064e3b; line-height: 1.1; margin:0;}
+.site-subtitle { color: #059669; font-weight: 700; letter-spacing: 0.2em; font-size: 11px; margin-top: 2px; text-transform: uppercase; }
 
 #intro-screen { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(15px); transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1s; }
 .intro-card { width: 90vw; height: 90vh; background: rgba(255,255,255,0.9); border-radius: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; border: 1px solid rgba(255,255,255,0.8); }
@@ -297,56 +289,188 @@ html, body {
 @keyframes fadeinout { 0% { opacity: 0; transform: translateY(-20px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-20px); } }
 
 /* 碳足跡計算機樣式 */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 10002; display: none; align-items: center; justify-content: center; }
-.modal-content { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 500px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); position: relative; }
-.carbon-form { margin: 20px 0; display: flex; flex-direction: column; gap: 15px; }
-.carbon-form label { font-weight: 600; color: #064e3b; font-size: 14px; }
-.carbon-form select, .carbon-form input { padding: 10px 15px; border: 1px solid #e2e8f0; border-radius: 10px; font-family: inherit; }
-.carbon-result { margin: 20px 0; padding: 15px; background: #f0fdf4; border-radius: 10px; border-left: 4px solid #10b981; display: none; }
-.carbon-result h4 { margin: 0 0 8px 0; color: #064e3b; }
-.carbon-btn-group { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-.carbon-btn { padding: 8px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-.btn-calculate { background: #059669; color: white; }
-.btn-calculate:hover { background: #064e3b; }
-.btn-reset { background: #f1f5f9; color: #4b5563; }
-
-@media (max-width: 768px) {
-    /* 把這行刪掉 或 註解掉！！ */
-    /* .site-header { display: none; } */
-
-    .map-stage { width: 900px; }
-    .custom-spot-card { width: 22% !important; min-width: 100px !important; }
-    .transport-label { font-size: 10px !important; padding: 3px 10px !important; }
-
-    #guide-sidebar { top: auto !important; bottom: 120px !important; right: 50% !important; transform: translateX(50%) !important; flex-direction: row !important; padding: 8px 16px !important; border-radius: 40px !important; gap: 10px !important; background: rgba(255,255,255,0.9) !important; z-index: 101 !important; transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1) !important; }
-    .sidebar-btn { width: 42px !important; height: 42px !important; font-size: 1.2rem !important; }
-
-    .itinerary-text-view { padding: 80px 16px 130px 16px !important; border-top-left-radius: 24px !important; border-top-right-radius: 24px !important; max-height: 80vh !important; z-index: 100 !important; }
-    .itinerary-text-view h1 { padding-top: 10px !important; margin-top: 0 !important; font-size: 24px !important; }
-
-    @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(20%); opacity: 1; } }
-
-    .bottom-nav { width: 95vw !important; height: 65px !important; bottom: 15px !important; }
-    .bottom-nav ul li { height: 65px !important; }
-    .bottom-nav ul li a .icon { font-size: 1.5em !important; }
-    .nav-indicator { width: 52px !important; height: 52px !important; top: -22px !important; }
-    .camera-frame-container { width: 90vw !important; aspect-ratio: 3/4 !important; }
-    .camera-actions { gap: 30px !important; margin-top: 20px !important; }
-    .btn-capture { width: 65px !important; height: 65px !important; }
-    .ocean-container { height: 220px !important; }
-    .home-container, .community-card { padding: 24px !important; }
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(5px);
+  z-index: 10002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  position: relative;
+}
+.carbon-form {
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.carbon-form label {
+  font-weight: 600;
+  color: #064e3b;
+  font-size: 14px;
+}
+.carbon-form select, .carbon-form input {
+  padding: 10px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-family: inherit;
+}
+.carbon-result {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f0fdf4;
+  border-radius: 10px;
+  border-left: 4px solid #10b981;
+  display: none;
+}
+.carbon-result h4 {
+  margin: 0 0 8px 0;
+  color: #064e3b;
+}
+.carbon-btn-group {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.carbon-btn {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-calculate {
+  background: #059669;
+  color: white;
+}
+.btn-calculate:hover {
+  background: #064e3b;
+}
+.btn-reset {
+  background: #f1f5f9;
+  color: #4b5563;
 }
 
-/* 電腦版首頁文字靠左排版 */
-@media (min-width: 768px) {
-  .home-text-container {
-    text-align: left !important;
-  }
-  .home-text-container h1,
-  .home-text-container p {
-    text-align: left !important;
-    margin-left: 0 !important;
-  }
+@media (max-width: 768px) {
+    .site-header { display: none; }
+    .map-stage { width: 900px; }
+    .custom-spot-card { width: 22% !important; min-width: 100px !important; }
+
+    /* 地圖路線文字自動縮小 */
+    .transport-label {
+        font-size: 10px !important;
+        padding: 3px 10px !important;
+    }
+
+    /* ======================
+       手機版：指南側邊欄（重點修復）
+       ====================== */
+    #guide-sidebar {
+        /* 默認位置：底部導航上方 */
+        top: auto !important;
+        bottom: 120px !important;
+        right: 50% !important;
+        transform: translateX(50%) !important;
+        flex-direction: row !important;
+        padding: 8px 16px !important;
+        border-radius: 40px !important;
+        gap: 10px !important;
+        background: rgba(255,255,255,0.9) !important;
+        z-index: 101 !important; /* 比行程卡片高 */
+        transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1) !important;
+    }
+    .sidebar-btn {
+        width: 42px !important;
+        height: 42px !important;
+        font-size: 1.2rem !important;
+    }
+
+    /* 當行程彈窗顯示時，側邊欄自動往上移（不被擋） */
+    .itinerary-text-view.active ~ #guide-sidebar,
+    #itinerary-day-1.active ~ #guide-sidebar,
+    #itinerary-day-2.active ~ #guide-sidebar {
+        bottom: calc(20% + 120px) !important; /* 跟著行程卡片高度上移 */
+    }
+
+    /* 行程彈窗：高度、內距、動畫修正（標題不被擋） */
+    .itinerary-text-view {
+        padding: 80px 16px 130px 16px !important;
+        border-top-left-radius: 24px !important;
+        border-top-right-radius: 24px !important;
+        max-height: 80vh !important;
+        z-index: 100 !important;
+    }
+    /* 行程標題確保可見 */
+    .itinerary-text-view h1 {
+        padding-top: 10px !important;
+        margin-top: 0 !important;
+        font-size: 24px !important;
+    }
+    /* 彈窗動畫：從下往上，最終停在 20% 高度 */
+    @keyframes slideUp {
+        from {
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(20%);
+            opacity: 1;
+        }
+    }
+
+    /* 底部導航欄 */
+    .bottom-nav {
+        width: 95vw !important;
+        height: 65px !important;
+        bottom: 15px !important;
+    }
+    .bottom-nav ul li {
+        height: 65px !important;
+    }
+    .bottom-nav ul li a .icon {
+        font-size: 1.5em !important;
+    }
+    .nav-indicator {
+        width: 52px !important;
+        height: 52px !important;
+        top: -22px !important;
+    }
+
+    /* 相機 */
+    .camera-frame-container {
+        width: 90vw !important;
+        aspect-ratio: 3/4 !important;
+    }
+    .camera-actions {
+        gap: 30px !important;
+        margin-top: 20px !important;
+    }
+    .btn-capture {
+        width: 65px !important;
+        height: 65px !important;
+    }
+
+    /* 海浪高度 */
+    .ocean-container {
+        height: 220px !important;
+    }
+
+    /* 卡片內距 */
+    .home-container, .community-card {
+        padding: 24px !important;
+    }
 }
 </style>
 </head>
@@ -377,6 +501,7 @@ html, body {
     </div>
 </div>
 
+<!-- 故事閱讀彈窗 -->
 <div id="story-modal" class="custom-modal" onclick="closeAllModals()">
   <div class="modal-content-box max-w-3xl" onclick="event.stopPropagation()">
     <button class="modal-close-btn" onclick="closeAllModals()">&times;</button>
@@ -396,16 +521,18 @@ html, body {
 <main id="main-content">
     
     <section id="home-view" class="page-view active">
-        <div class="home-container" id="home-content-target"></div>
+        <div class="home-container" id="home-content-target">
+            </div>
     </section>
 
     <section id="guide-view" class="page-view">
+        
         <div id="map-viewport" class="guide-content-view active">
             <div id="map-container" class="origin-top-left">
                 <div class="map-stage" id="map-stage">
                     <div class="decoration-bg"></div>
                     <svg class="route-svg" id="route-svg" viewBox="0 0 1000 600"></svg>
-                </div>
+                    </div>
             </div>
         </div>
 
@@ -504,7 +631,8 @@ html, body {
     </div>
 </div>
 
-<div id="carbon-modal" class="modal-overlay" onclick="closeCarbonModal()">
+<!-- 碳足跡計算機彈窗 -->
+<div id="carbon-modal" class="modal-overlay" style="display:none;" onclick="this.style.display='none'">
   <div class="modal-content" onclick="event.stopPropagation()">
     <h3 class="text-green-700 font-bold text-xl mb-4" data-translate="carbon_title">🌱 碳足跡計算機</h3>
     
@@ -534,7 +662,7 @@ html, body {
       <button class="carbon-btn btn-calculate" onclick="calculateCarbonFootprint()" data-translate="carbon_calculate">計算</button>
     </div>
 
-    <button onclick="closeCarbonModal()" class="carbon-btn btn-reset mt-4 w-full" data-translate="carbon_close">關閉</button>
+    <button onclick="document.getElementById('carbon-modal').style.display='none'" class="carbon-btn btn-reset mt-4 w-full" data-translate="carbon_close">關閉</button>
   </div>
 </div>
 
@@ -564,25 +692,10 @@ html, body {
 <input type="file" id="fallback-file-input" accept="image/*" capture="user" style="display: none;" onchange="handleFallbackUpload(event)">
 <div id="toast-container"></div>
 
-<!-- 照片预览弹窗（下载+删除） -->
-<div id="photo-preview-modal" class="fixed inset-0 z-[10002] bg-black/90 hidden items-center justify-center flex-col">
-  <img id="preview-img" class="max-h-[80vh] max-w-[90vw] rounded-lg border-2 border-white">
-  <div class="mt-6 flex gap-4">
-    <button id="preview-download" class="px-6 py-3 bg-white text-black rounded-full font-bold">
-      <ion-icon name="download-outline"></ion-icon> 下载
-    </button>
-    <button id="preview-delete" class="px-6 py-3 bg-red-600 text-white rounded-full font-bold">
-      <ion-icon name="trash-outline"></ion-icon> 删除
-    </button>
-    <button id="preview-close" class="px-6 py-3 bg-gray-700 text-white rounded-full font-bold">
-      <ion-icon name="close-outline"></ion-icon> 关闭
-    </button>
-  </div>
-</div>
-
 <script>
 // ==================== 語言與資料配置 ====================
 const translations = {
+    
     en: { 
         nav_home: 'Home', nav_guide: 'Guide', nav_community: 'Community', nav_language: 'Language', 
         detail_close_btn: 'Back',
@@ -632,7 +745,7 @@ const translations = {
         readme_title: '關於此項目',
         readme_text: '這是一份旨在推廣屯門及天水圍可持續慢活旅遊的數位指南。尊重自然，輕裝出行。本指南結合地理資訊、擴增實境濾鏡及語音導賞，提供沉浸式體驗。<br><br>使用部分功能會調取您的攝像機權限，這需要您的同意才會進行。',
         home_content: {
-            tagline: "探索文化遺產<br><span class='text-5xl md:text-7xl block font-black text-orange-500 mt-1'>•尊重自然</span><span class='text-2xl md:text-3xl block opacity-90 mt-1'>輕裝出行</span>",
+            tagline: "探索文化遺產<br><span class='text-orange-500 font-black'>尊重自然</span><br>輕裝出行",
             intro: [ "這是一本為期兩天，關於慢活與生態的指南。<br>本計畫旨在透過數位化、無紙化的指南，促進永續城市發展和負責任的旅遊" ],
             sdgs: [
                 { id: 11, text: "永續城市: 重點介紹文化和生態景點，促進社區與遊客關係。" },
@@ -696,7 +809,7 @@ const spotData = {
                 en: "Famous for the 'Thousand Island' view and its floating solar system that generates 120,000 units of clean electricity yearly. This site directly supports SDG 13.", 
                 ch: "以「千島湖」美景聞名，設有浮動太陽能發電系統，每年產生 12 萬度綠電。此處直接支持 SDG 13 並實踐「無痕山林」。" 
             },
-            filters: ["images/filter/filter_Reservior.png", "images/filter/filter_Reservior_2.png"], connectTo: '2', transport: 'K51 Bus', transportColor: '#f59e0b',
+            filters: ["images/filter_Reservior.png", "images/filter_Reservior_2.png"], connectTo: '2', transport: 'K51 Bus', transportColor: '#f59e0b',
             transportDetail: {
                 en: `• Bus K51: Tuen Mun Station → Tai Lam Chung Reservoir
 • Frequency: every 15–20 minutes
@@ -712,7 +825,7 @@ const spotData = {
             ]
         },
         '2': {
-            name: { en: "Tuen Mun Golden Beach", ch: "屯門黃金海岸" },
+            name: { en: "Tuen Mun Coastal Walk", ch: "屯門海濱長廊" },
             day: 1,
             lat: 22.3715, lng: 113.9870,
             pos: { left: '42%', top: '72%' },
@@ -721,7 +834,7 @@ const spotData = {
                 en: "Features 'Blue-Green infrastructure' to reduce the heat island effect. It supports SDG 11 by creating green urban spaces and encouraging walking over car use.",
                 ch: "採用「藍綠基礎設施」設計以減少熱島效應。透過創造綠色城市空間並鼓勵步行，支持 SDG 11。"
             },
-            filters: ["images/filter/filter_GoldenBeach.png", "images/filter/filter_GoldenBeach_2.png"],
+            filters: ["images/filter_GoldenBeach.png", "images/filter_GoldenBeach_2.png"],
             connectTo: '3',
             transport: 'K52 Bus', transportColor: '#d97706',
             transportDetail: {
@@ -834,32 +947,19 @@ const spotData = {
                 en: "A world-class conservation area supporting SDG 15 and SDG 11. It provides a man-made habitat for endangered species like the Black-faced Spoonbill.", 
                 ch: "世界級保育區，支持 SDG 15 與 SDG 11。為黑臉琵鷺等瀕危物種提供人工棲息地並推廣生物多樣性教育。" 
             },
-            filters: ["images/filter/filter_WetlandPark.png", "images/filter/filter_WetlandPark_2.png"], connectTo: '4', transport: 'Light Rail 705', transportColor: '#10b981',
+            filters: ["images/filter_WetlandPark.png", "images/filter_WetlandPark_2.png"], connectTo: '4', transport: 'Light Rail 705', transportColor: '#10b981',
             transportDetail: {
                 en: `• Light Rail Route 705: Tin Shui Wai Loop
-        • Alight at Wetland Park Stop
-        • 3-minute walk to park entrance
-        • Connect with MTR Tin Shui Wai Station`,
+• Alight at Wetland Park Stop
+• 3-minute walk to park entrance
+• Connect with MTR Tin Shui Wai Station`,
                 ch: `• 輕鐵 705：天水圍循環線
-        • 下車站：濕地公園站
-        • 步行3分鐘到公園入口
-        • 可與港鐵天水圍站轉乘`
+• 下車站：濕地公園站
+• 步行3分鐘到公園入口
+• 可與港鐵天水圍站轉乘`
             },
             contentBlocks: [
-                { 
-                    heading: { en: "Main Attractions", ch: "主要遊覽項目" }, 
-                    items: [
-                        { name: { en: "Wetland Discovery Centre<br>Bird Hides & Observation Towers<br>Mangrove Boardwalk<br>Freshwater Wetlands Zone<br>Black-faced Spoonbill Habitat", ch: "濕地互動訪客中心<br>觀鳥屋及觀景塔<br>紅樹林浮橋<br>淡水濕區<br>黑臉琵鷺棲息區" } },
-                    ] 
-                },
-                { 
-                    heading: { en: "Local Flavor Recommendation", ch: "本地餐廳推薦" }, 
-                    items: [{ name: { en: "Wing Nin Noodle", ch: "永年士多" } }] 
-                },
-                { 
-                    heading: { en: "Photo Gallery", ch: "圖片瀏覽" },
-                    autoGallery: "Wetland/"   // 👉 只要寫資料夾路徑，不用照片名
-                }
+                { heading: { en: "Local Flavor Recommendation", ch: "本地餐廳推薦" }, items: [{ name: { en: "Wing Nin Noodle", ch: "永年士多" } }] }
             ]
         },
         '4': {
@@ -873,7 +973,7 @@ const spotData = {
                 en: "Protects 700 years of Tang Clan history, aligning with SDG 11 goals to protect cultural heritage against urban growth.", 
                 ch: "保護鄧族 700 年歷史，符合 SDG 11 保護世界文化遺產的目標，確傳統不因城市擴張而消失。" 
             },
-            filters: ["images/filter/filter_Pingshan.png", "images/filter/filter_Pingshan_2.png"],
+            filters: ["images/filter_Pingshan.png", "images/filter_Pingshan_2.png"],
             connectTo: null,
             transport: null,
             transportColor: null,
@@ -925,74 +1025,79 @@ window.addEventListener('load', () => {
     // Setup Navigation
     const navItems = document.querySelectorAll('.bottom-nav .list');
     const indicator = document.querySelector('.nav-indicator');
-    
     navItems.forEach(item => {
-        if (item.id === 'language-btn') return;
-        item.addEventListener('click', (e) => {
-            e.preventDefault();
-            navItems.forEach(i => i.classList.remove('active'));
-            item.classList.add('active');
-            
-            const newPos = item.offsetLeft + (item.offsetWidth / 2) - (indicator.offsetWidth / 2);
-            indicator.style.transform = `translateX(${newPos}px)`;
-            
-            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
-            document.getElementById(item.dataset.target).classList.add('active');
+    if (item.id === 'language-btn') return;
+    item.addEventListener('click', (e) => {
+        e.preventDefault();
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        
+        // Move indicator
+        const newPos = item.offsetLeft + (item.offsetWidth / 2) - (indicator.offsetWidth / 2);
+        indicator.style.transform = `translateX(${newPos}px)`;
+        
+        // Switch view
+        document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+        const targetView = document.getElementById(item.dataset.target);
+        targetView.classList.add('active');
 
-            const guideSidebar = document.getElementById('guide-sidebar');
-            guideSidebar.style.display = item.dataset.target === 'guide-view' ? 'flex' : 'none';
+        // ========== 新增：控制指南侧边栏显示/隐藏 ==========
+        const guideSidebar = document.getElementById('guide-sidebar');
+        if (item.dataset.target === 'guide-view') {
+            // 切换到指南视图：显示侧边栏（区分PC/移动端布局）
+            const isMobile = window.innerWidth <= 768;
+            guideSidebar.style.display = isMobile ? 'flex' : 'flex'; // 保持flex布局
+        } else {
+            // 切换到其他视图：隐藏侧边栏
+            guideSidebar.style.display = 'none';
+        }
 
-            if(item.dataset.target === 'guide-view') {
-                 setTimeout(centerMapInitial, 100);
-            }
-        });
+        // Map needs re-center hack if switching to guide
+        if(item.dataset.target === 'guide-view') {
+             setTimeout(centerMapInitial, 100);
+        }
     });
+});
 
+    // Guide Sidebar
     const toggles = document.querySelectorAll('#guide-sidebar .sidebar-toggle-btn');
     toggles.forEach(toggle => {
-        toggle.addEventListener('click', () => {
-            toggles.forEach(t => t.classList.remove('active'));
-            toggle.classList.add('active');
-            const targetId = toggle.dataset.target;
+    toggle.addEventListener('click', () => {
+        toggles.forEach(t => t.classList.remove('active'));
+        toggle.classList.add('active');
+        const targetId = toggle.dataset.target;
 
-            if (targetId === 'map-viewport') {
-                document.getElementById('map-viewport').style.display = 'flex';
-                document.getElementById('itinerary-day-1').style.display = 'none';
-                document.getElementById('itinerary-day-2').style.display = 'none';
-                document.getElementById('itinerary-day-1').classList.remove('active');
-                document.getElementById('itinerary-day-2').classList.remove('active');
-            } else {
-                document.getElementById('map-viewport').style.display = 'none';
-                document.getElementById('itinerary-day-1').style.display = 'none';
-                document.getElementById('itinerary-day-2').style.display = 'none';
-                document.getElementById(targetId).style.display = 'block';
-                document.getElementById(targetId).classList.add('active');
-            }
-        });
+        if (targetId === 'itinerary-day-1' || targetId === 'itinerary-day-2') {
+        document.getElementById('map-viewport').style.display = 'none';
+        document.getElementById('itinerary-day-1').style.display = 'none';
+        document.getElementById('itinerary-day-2').style.display = 'none';
+        document.getElementById(targetId).style.display = 'block';
+
+        // 新增：給顯示的行程加 active
+        document.getElementById(targetId).classList.add('active');
+        document.getElementById('itinerary-day-1').classList.remove('active');
+        document.getElementById('itinerary-day-2').classList.remove('active');
+        } else if (targetId === 'map-viewport') {
+        document.getElementById('map-viewport').style.display = 'flex';
+        document.getElementById('itinerary-day-1').style.display = 'none';
+        document.getElementById('itinerary-day-2').style.display = 'none';
+
+        // 新增：關閉行程時移除 active
+        document.getElementById('itinerary-day-1').classList.remove('active');
+        document.getElementById('itinerary-day-2').classList.remove('active');
+        }
+    });
     });
 
+    // Modals setup
     document.querySelectorAll('.modal-close-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => e.target.closest('.custom-modal').classList.remove('active'));
+        btn.addEventListener('click', (e) => {
+            e.target.closest('.custom-modal').classList.remove('active');
+        });
     });
     
     document.querySelectorAll('.info-trigger-btn').forEach(btn => {
         btn.addEventListener('click', () => showInfoPanel(btn.dataset.action));
-    });
-
-    document.querySelectorAll('.bottom-nav .list').forEach(item => {
-        item.addEventListener('click', () => {
-            closeDetail();
-            closeAllModals();
-            ['itinerary-day-1', 'itinerary-day-2'].forEach(id => {
-                document.getElementById(id).style.display = 'none';
-                document.getElementById(id).classList.remove('active');
-            });
-            document.getElementById('map-viewport').style.display = 'flex';
-            document.querySelectorAll('.sidebar-toggle-btn').forEach(btn => {
-                btn.classList.remove('active');
-                if (btn.dataset.target === 'map-viewport') btn.classList.add('active');
-            });
-        });
     });
 });
 
@@ -1003,8 +1108,6 @@ function startJourney() {
     const nav = document.getElementById('main-nav');
     const guideSidebar = document.getElementById('guide-sidebar');
     
-    document.body.classList.add('journey-started');
-
     intro.style.opacity = '0';
     intro.style.visibility = 'hidden';
     setTimeout(() => {
@@ -1023,18 +1126,26 @@ function startJourney() {
         
         centerMapInitial();
         initConnections();
+
+        document.getElementById('itinerary-day-1').style.display = 'none';
+        document.getElementById('itinerary-day-2').style.display = 'none';
     }, 500);
 }
 
+// 打開故事彈窗
 function openStoryModal() {
   const modal = document.getElementById('story-modal');
   const content = document.getElementById('story-content');
-  if(window.currentStory) content.innerText = window.currentStory[currentLang];
+  content.innerText = currentStory[currentLang];
   modal.classList.add('active');
 }
 
-function closeAllModals() { document.querySelectorAll('.custom-modal').forEach(m => m.classList.remove('active')); }
+// 關閉所有彈窗
+function closeAllModals() {
+  document.querySelectorAll('.custom-modal').forEach(m => m.classList.remove('active'));
+}
 
+// ==================== 多語言與內容構建 ====================
 function initializeLanguage() {
     const langButton = document.getElementById('language-btn');
     langButton.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); langButton.classList.toggle('open'); });
@@ -1060,23 +1171,23 @@ function setLanguage(lang) {
         if (value) el.title = value;
     });
 
+    // Build Home
     const homeTarget = document.getElementById('home-content-target');
     const content = data.home_content;
     const sdgHTML = content.sdgs.map(sdg => {
         const icon = sdg.id === 11 ? 'business-outline' : sdg.id === 12 ? 'git-compare-outline' : 'earth-outline';
-        return `<div class="flex items-start text-left gap-4 bg-emerald-50/80 border-l-4 border-emerald-500 p-4 rounded-lg mb-4"><ion-icon name="${icon}" class="text-3xl text-emerald-600 mt-1"></ion-icon><div class="text-gray-700"><strong>SDG ${sdg.id}</strong>: ${sdg.text}</div></div>`;
+        return `<div class="flex items-start text-left gap-4 bg-emerald-50/80 border-l-4 border-emerald-500 p-4 rounded-lg mb-4">
+            <ion-icon name="${icon}" class="text-3xl text-emerald-600 mt-1"></ion-icon>
+            <div class="text-gray-700"><strong>SDG ${sdg.id}</strong>: ${sdg.text}</div></div>`;
     }).join('');
     
-    homeTarget.innerHTML = `
-    <div class="home-text-container">
-        <h1 class="text-4xl md:text-5xl font-black text-center mb-8 leading-snug">${content.tagline}</h1>
+    homeTarget.innerHTML = `<h1 class="text-4xl md:text-5xl font-black text-center mb-8 leading-snug">${content.tagline}</h1>
         ${content.intro.map(p => `<p class="text-lg text-gray-600 text-center mb-8">${p}</p>`).join('')}
         <div class="mt-8">${sdgHTML}</div>
-    </div>
-    <div class="text-center mt-10 space-y-4 md:space-y-0 md:space-x-4">
-        <button onclick="openCarbonModal()" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-800 text-white rounded-full font-bold shadow-md hover:-translate-y-1 transition-transform"><ion-icon name="leaf-outline"></ion-icon>${content.button}</button>
-        <button onclick="document.getElementById('readme-modal').classList.add('active')" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-full font-bold shadow-md hover:-translate-y-1 transition-transform"><ion-icon name="document-text-outline"></ion-icon>${data.readme_button_text}</button>
-    </div>`;
+        <div class="text-center mt-10 space-y-4 md:space-y-0 md:space-x-4">
+            <button onclick="openCarbonModal()" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-800 text-white rounded-full font-bold hover:-translate-y-1 shadow-md transition-transform"><ion-icon name="leaf-outline"></ion-icon>${content.button}</button>
+            <button onclick="document.getElementById('readme-modal').classList.add('active')" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-full font-bold hover:-translate-y-1 shadow-md transition-transform"><ion-icon name="document-text-outline"></ion-icon>${data.readme_button_text}</button>
+        </div>`;
 
     buildMapCheckpoints();
     buildTextItineraries();
@@ -1086,12 +1197,17 @@ function setLanguage(lang) {
 function buildMapCheckpoints() {
     const stage = document.getElementById('map-stage');
     stage.querySelectorAll('.custom-spot-card').forEach(el => el.remove());
+
     Object.entries(spotData.checkpoints).forEach(([id, cp]) => {
         const card = document.createElement('div');
-        card.id = `spot-${id}`; card.className = 'custom-spot-card'; card.style.left = cp.pos.left; card.style.top = cp.pos.top;
+        card.id = `spot-${id}`;
+        card.className = 'custom-spot-card';
+        card.style.left = cp.pos.left;
+        card.style.top = cp.pos.top;
         if(cp.connectTo) card.dataset.connectTo = cp.connectTo;
         if(cp.transport) card.dataset.transport = cp.transport;
         if(cp.transportColor) card.dataset.transportColor = cp.transportColor;
+        
         card.onclick = () => openDetail(id);
         card.innerHTML = `<img src="images/${cp.img}" alt="${cp.name[currentLang]}"><div class="spot-label-box"><p class="spot-name">${cp.name[currentLang]}</p></div>`;
         stage.appendChild(card);
@@ -1099,15 +1215,19 @@ function buildMapCheckpoints() {
 }
 
 function buildTextItineraries() {
-    let d1Html = `<h1 class="text-3xl font-black text-emerald-900 mb-8">${translations[currentLang].guide_page.itinerary_title_day1}</h1>`;
-    let d2Html = `<h1 class="text-3xl font-black text-emerald-900 mb-8">${translations[currentLang].guide_page.itinerary_title_day2}</h1>`;
+    const day1 = document.getElementById('itinerary-day-1');
+    const day2 = document.getElementById('itinerary-day-2');
+    let h1 = `<h1 class="text-3xl font-black text-emerald-900 mb-8">${translations[currentLang].guide_page.itinerary_title_day1}</h1>`;
+    let h2 = `<h1 class="text-3xl font-black text-emerald-900 mb-8">${translations[currentLang].guide_page.itinerary_title_day2}</h1>`;
+    let d1Html = h1, d2Html = h2;
+
     Object.values(spotData.checkpoints).forEach(cp => {
         const item = `<div class="itinerary-item"><h3 class="text-xl font-bold text-emerald-800 mb-2">${cp.name[currentLang]}</h3><p>${cp.eco[currentLang]}</p></div>`;
         if (cp.day === 1) d1Html += item;
         if (cp.day === 2) d2Html += item;
     });
-    document.getElementById('itinerary-day-1').innerHTML = d1Html;
-    document.getElementById('itinerary-day-2').innerHTML = d2Html;
+    day1.innerHTML = d1Html;
+    day2.innerHTML = d2Html;
 }
 
 function showInfoPanel(action) {
@@ -1119,53 +1239,94 @@ function showInfoPanel(action) {
 
     if (action === 'showHotels') {
         title.innerText = t.panel_title_hotels;
-        spotData.hotels.forEach(h => html += `<div class="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-4"><strong class="text-lg text-emerald-900 block mb-1">${h.name[currentLang]}</strong><p class="text-gray-600 m-0 whitespace-pre-line">${h.desc[currentLang]}</p></div>`);
-    } else if (action === 'showTransport') {
+        spotData.hotels.forEach(h => {
+            html += `<div class="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-4">
+                <strong class="text-lg text-emerald-900 block mb-1">${h.name[currentLang]}</strong>
+                <p class="text-gray-600 m-0 whitespace-pre-line">${h.desc[currentLang]}</p>
+            </div>`;
+        });
+    } 
+    else if (action === 'showTransport') {
         title.innerText = t.panel_title_transport;
 
+        // 景点之间路线
         Object.entries(spotData.checkpoints).forEach(([id, cp]) => {
             if (cp.connectTo && cp.transportDetail) {
                 const target = spotData.checkpoints[cp.connectTo];
-                html += `<div class="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-4"><strong class="text-lg text-emerald-900 block mb-2">${cp.name[currentLang]} → ${target.name[currentLang]}</strong><p class="text-gray-700 m-0 whitespace-pre-line leading-relaxed">${cp.transportDetail[currentLang]}</p></div>`;
+                html += `<div class="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-4">
+                    <strong class="text-lg text-emerald-900 block mb-2">
+                        ${cp.name[currentLang]} → ${target.name[currentLang]}
+                    </strong>
+                    <p class="text-gray-700 m-0 whitespace-pre-line leading-relaxed">
+                        ${cp.transportDetail[currentLang]}
+                    </p>
+                </div>`;
             }
         });
 
+        // 酒店往返景点路线（无任何链接）
         if (currentLang === 'ch') {
             html += `
             <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 mb-4">
                 <strong class="text-blue-800 block mb-2">天水圍嘉湖海逸酒店 → 屯門景點</strong>
-                <p class="m-0 text-gray-700">• 輕鐵：銀座站 → 天水圍站<br>• 屯馬線：天水圍 → 屯門站<br>• 轉 K51/K52 巴士前往大欖涌/黃金海岸<br>• 全程約 35–45 分鐘</p>
+                <p class="m-0 text-gray-700">
+                • 輕鐵：銀座站 → 天水圍站<br>
+                • 屯馬線：天水圍 → 屯門站<br>
+                • 轉 K51/K52 巴士前往大欖涌/黃金海岸<br>
+                • 全程約 35–45 分鐘
+                </p>
             </div>
+
             <div class="p-4 bg-green-50 rounded-xl border border-green-200 mb-4">
                 <strong class="text-green-800 block mb-2">屯門貝爾特酒店 → 天水圍景點</strong>
-                <p class="m-0 text-gray-700">• 步行至屯門站，乘屯馬線往天水圍<br>• 輕鐵 705 往濕地公園 / 屏山<br>• 全程約 30–40 分鐘</p>
-            </div>`;
+                <p class="m-0 text-gray-700">
+                • 步行至屯門站，乘屯馬線往天水圍<br>
+                • 輕鐵 705 往濕地公園 / 屏山<br>
+                • 全程約 30–40 分鐘
+                </p>
+            </div>
+            `;
         } else {
             html += `
             <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 mb-4">
                 <strong class="text-blue-800 block mb-2">Harbour Plaza Resort City → Tuen Mun Attractions</strong>
-                <p class="m-0 text-gray-700">• Light Rail: Ginza Stop → Tin Shui Wai Station<br>• Tuen Ma Line: Tin Shui Wai → Tuen Mun<br>• Transfer to Bus K51/K52<br>• Journey time: 35–45 mins</p>
+                <p class="m-0 text-gray-700">
+                • Light Rail: Ginza Stop → Tin Shui Wai Station<br>
+                • Tuen Ma Line: Tin Shui Wai → Tuen Mun<br>
+                • Transfer to Bus K51/K52<br>
+                • Journey time: 35–45 mins
+                </p>
             </div>
+
             <div class="p-4 bg-green-50 rounded-xl border border-green-200 mb-4">
                 <strong class="text-green-800 block mb-2">pentahotel Hong Kong → Tin Shui Wai Attractions</strong>
-                <p class="m-0 text-gray-700">• Walk to Tuen Mun Station, take Tuen Ma Line to Tin Shui Wai<br>• Light Rail 705 to Wetland Park / Ping Shan<br>• Journey time: 30–40 mins</p>
-            </div>`;
+                <p class="m-0 text-gray-700">
+                • Walk to Tuen Mun Station, take Tuen Ma Line to Tin Shui Wai<br>
+                • Light Rail 705 to Wetland Park / Ping Shan<br>
+                • Journey time: 30–40 mins
+                </p>
+            </div>
+            `;
         }
     }
+
     body.innerHTML = html;
     modal.classList.add('active');
 }
 
-// ==================== 地圖拖拉與連線邏輯 ====================
+// ==================== 地圖拖拉邏輯 (保留原版，應用於 map-viewport) ====================
 const mapViewport = document.getElementById('map-viewport');
 const mapContainer = document.getElementById('map-container');
 let scale = 1, pointX = 0, pointY = 0, start = { x: 0, y: 0 }, isPanning = false;
 
 function setTransform() { mapContainer.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`; }
+
 function centerMapInitial() {
     const stageWidth = document.querySelector('.map-stage').offsetWidth;
-    pointX = (mapViewport.offsetWidth - stageWidth) / 2;
-    pointY = (mapViewport.offsetHeight - (stageWidth * 0.6)) / 2;
+    const vpWidth = mapViewport.offsetWidth;
+    const vpHeight = mapViewport.offsetHeight;
+    pointX = (vpWidth - stageWidth) / 2;
+    pointY = (vpHeight - (stageWidth * 0.6)) / 2;
     setTransform();
 }
 
@@ -1173,18 +1334,18 @@ mapViewport.addEventListener('mousedown', (e) => {
     if (e.target.closest('.custom-spot-card') || e.target.closest('.sidebar-btn')) return; 
     isPanning = true; start = { x: e.clientX - pointX, y: e.clientY - pointY };
 });
-window.addEventListener('mousemove', (e) => { if (isPanning) { pointX = e.clientX - start.x; pointY = e.clientY - start.y; setTransform(); } });
-window.addEventListener('mouseup', () => isPanning = false);
-
+window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return; pointX = e.clientX - start.x; pointY = e.clientY - start.y; setTransform();
+});
+window.addEventListener('mouseup', () => { isPanning = false; });
 mapViewport.addEventListener('wheel', (e) => {
-    if(document.querySelector('.page-view.active').id !== 'guide-view' || !document.getElementById('map-viewport').classList.contains('active')) return;
+    if(document.querySelector('.page-view.active').id !== 'guide-view' || document.getElementById('map-viewport').classList.contains('active') === false) return;
     e.preventDefault();
     const factor = -e.deltaY > 0 ? 1.1 : 0.9;
     const rect = mapContainer.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left; const mouseY = e.clientY - rect.top;
     const newScale = Math.min(Math.max(0.4, scale * factor), 3);
-    pointX -= ((e.clientX - rect.left) / scale) * (newScale - scale); 
-    pointY -= ((e.clientY - rect.top) / scale) * (newScale - scale); 
-    scale = newScale;
+    pointX -= (mouseX / scale) * (newScale - scale); pointY -= (mouseY / scale) * (newScale - scale); scale = newScale;
     setTransform();
 }, { passive: false });
 
@@ -1217,8 +1378,8 @@ function initConnections() {
         if (!targetId) return;
         const targetCard = document.getElementById(`spot-${targetId}`);
         if (!targetCard) return;
-        const x1 = parseFloat(card.style.left) * 10; const y1 = parseFloat(card.style.top) * 6;
-        const x2 = parseFloat(targetCard.style.left) * 10; const y2 = parseFloat(targetCard.style.top) * 6;
+        const x1 = parseFloat(card.style.left) / 100 * 1000; const y1 = parseFloat(card.style.top) / 100 * 600;
+        const x2 = parseFloat(targetCard.style.left) / 100 * 1000; const y2 = parseFloat(targetCard.style.top) / 100 * 600;
         
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", `M${x1},${y1} L${x2},${y2}`); path.setAttribute("fill", "none");
@@ -1234,72 +1395,12 @@ function initConnections() {
 }
 window.addEventListener('resize', initConnections);
 
-// ==================== 詳情頁 ====================
+// ==================== 詳情頁邏輯 ====================
 let currentActiveSpotId = null;
-
-// ==================== 圖片輪播計時器（全域） ====================
-let sliderInterval = {};
-
-// ==================== 自動偵測資料夾圖片 ====================
-async function loadFolderImages(folderPath) {
-  const exts = ["jpg", "jpeg", "png", "webp"];
-  const images = [];
-  for (let i = 1; i <= 20; i++) {
-    for (const ext of exts) {
-      const src = `${folderPath}${i}.${ext}`;
-      try {
-        await new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = resolve;
-          img.onerror = reject;
-          img.src = src;
-        });
-        images.push(src);
-        break;
-      } catch {}
-    }
-  }
-  return images;
-}
-
-// ==================== 啟動輪播 ====================
-function startGallerySlider(id, images) {
-  if (sliderInterval[id]) clearInterval(sliderInterval[id]);
-  const imgEl = document.getElementById(`gallery-img-${id}`);
-  const dotsEl = document.getElementById(`gallery-dots-${id}`);
-  let current = 0;
-
-  dotsEl.innerHTML = "";
-  images.forEach((_, i) => {
-    const dot = document.createElement("div");
-    dot.className = "w-2 h-2 rounded-full bg-white/60 transition cursor-pointer";
-    dot.onclick = () => {
-      current = i;
-      update();
-    };
-    dotsEl.appendChild(dot);
-  });
-
-  function update() {
-    const dots = dotsEl.querySelectorAll("div");
-    dots.forEach((d, i) => {
-      d.classList.toggle("bg-white", i === current);
-      d.classList.toggle("scale-125", i === current);
-    });
-    imgEl.src = images[current];
-  }
-
-  update();
-  sliderInterval[id] = setInterval(() => {
-    current = (current + 1) % images.length;
-    update();
-  }, 3000);
-}
-
-// ==================== 你原本的 openDetail（已改造） ====================
 function openDetail(id) {
     currentActiveSpotId = id;
     const data = spotData.checkpoints[id];
+    
     document.getElementById('detail-name').innerText = data.name[currentLang];
     document.getElementById('detail-eco-text').innerText = data.eco[currentLang];
     
@@ -1309,53 +1410,48 @@ function openDetail(id) {
 
     if (data.contentBlocks) {
         data.contentBlocks.forEach(block => {
-
-            // ================== 一般項目 ==================
-            if (block.items) {
-                extraContainer.innerHTML += `
-                <div class="mb-6">
-                    <h4 class="text-xl font-bold text-emerald-600 mb-3">${block.heading[currentLang]}</h4>
-                    <div class="space-y-2">
-                        ${block.items.map(item => {
-                            if (item.isStory) {
-                                return `<div onclick="openStoryModal()" class="bg-amber-50 text-amber-800 px-4 py-3 rounded-lg font-bold cursor-pointer hover:bg-amber-100 transition">📖 ${item.name[currentLang]}</div>`;
-                            } else {
-                                return `<p class="text-gray-700 bg-white/60 px-4 py-2 rounded-lg border border-emerald-100"><strong>${item.name[currentLang]}</strong></p>`;
-                            }
-                        }).join('')}
-                    </div>
-                </div>`;
-            }
-
-            // ================== 🔥 自動資料夾圖片輪播 ==================
-            if (block.autoGallery) {
-                extraContainer.innerHTML += `
-                <div class="mb-6">
-                    <h4 class="text-xl font-bold text-emerald-600 mb-3">${block.heading[currentLang]}</h4>
-                    <div class="relative w-full h-64 md:h-72 rounded-xl overflow-hidden bg-gray-100">
-                        <img id="gallery-img-${id}" class="w-full h-full object-cover">
-                        <div id="gallery-dots-${id}" class="absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-10"></div>
-                    </div>
-                </div>`;
-
-                setTimeout(async () => {
-                    const imgs = await loadFolderImages(block.autoGallery);
-                    if (imgs.length > 0) startGallerySlider(id, imgs);
-                }, 100);
-            }
-
+            extraContainer.innerHTML += `
+            <div class="mb-6">
+                <h4 class="text-xl font-bold text-emerald-600 mb-3">${block.heading[currentLang]}</h4>
+                <div class="space-y-2">
+                    ${block.items.map(item => {
+                        if (item.isStory) {
+                            // 故事專用 可點擊按鈕
+                            return `
+                            <div onclick="openStoryModal()" 
+                                class="bg-amber-50 text-amber-800 px-4 py-3 rounded-lg font-bold cursor-pointer hover:bg-amber-100 transition">
+                                📖 ${item.name[currentLang]}
+                            </div>`;
+                        } else {
+                            return `<p class="text-gray-700 bg-white/60 px-4 py-2 rounded-lg border border-emerald-100"><strong>${item.name[currentLang]}</strong></p>`;
+                        }
+                    }).join('')}
+                </div>
+            </div>`;
         });
     }
-    
 
-    if (data.story) window.currentStory = data.story;
+    // 把當前景點的故事存起來
+    if (data.story) {
+        window.currentStory = data.story;
+    }
 
     if (data.audios) {
-        let audioHtml = `<div class="mb-6"><h4 class="text-xl font-bold text-emerald-600 mb-3">${translations[currentLang].guide_page.audio_guide_title}</h4>`;
+        let audioHtml = `<div class="mb-6">
+            <h4 class="text-xl font-bold text-emerald-600 mb-3">
+                ${translations[currentLang].guide_page.audio_guide_title}
+            </h4>`;
+
         data.audios.forEach(audio => {
             const audioSrc = currentLang === 'ch' ? audio.chFile : audio.enFile;
-            audioHtml += `<div class="audio-guide bg-white/60 p-4 rounded-xl border border-emerald-100"><p class="font-bold text-gray-800 m-0">${audio.title[currentLang]}</p><audio controls src="${audioSrc}"></audio></div>`;
+            
+            audioHtml += `
+            <div class="audio-guide bg-white/60 p-4 rounded-xl border border-emerald-100">
+                <p class="font-bold text-gray-800 m-0">${audio.title[currentLang]}</p>
+                <audio controls src="${audioSrc}"></audio>
+            </div>`;
         });
+
         extraContainer.innerHTML += audioHtml + '</div>';
     }
 
@@ -1379,55 +1475,45 @@ function closeDetail() {
     setTimeout(() => detail.style.display = 'none', 500);
 }
 
-// ==================== AR 相機與白板功能 (含社群專屬濾鏡邏輯) ====================
+// ==================== AR 相機與白板功能 (保留原版相機核心) ====================
 let currentFilterIndex = 0; 
-let currentStream = null; 
+let currentStream = null;
 let currentFacingMode = 'environment'; 
 let capturedImageDataUrl = null;
-
-// 定義社群功能板塊的統一濾鏡 (指向 images/filter/ 文件夾)
-const communityFilters = [
-    'images/filter/filter_Reservior.png',
-    'images/filter/bridge.png',
-    'images/filter/filter_GoldenBeach.png',
-    'images/filter/house.png',
-    'images/filter/filter_WetlandPark.png',
-    'images/filter/bird.png',
-    'images/filter/filter_Pingshan.png',
-    'images/filter/filter_Pingshan_2.png'
-];
+const communityFilters = ['images/bird.png', 'images/bridge.png', 'images/house.png'];
 
 const cameraModal = document.getElementById('camera-modal');
 const videoElement = document.getElementById('camera-video');
 const filterOverlay = document.getElementById('camera-filter-overlay');
 const successModal = document.getElementById('success-modal');
-
-function getActiveFilters() {
-    // 如果是從特定景點打開，加載該景點的濾鏡；如果是從社群面板打開 (currentActiveSpotId 為 null)，加載 communityFilters
-    const spot = spotData.checkpoints[currentActiveSpotId];
-    return (spot && spot.filters && spot.filters.length > 0) ? spot.filters : communityFilters;
-}
+const successImg = document.getElementById('success-img');
 
 function updateFilterDisplay() {
-    const filters = getActiveFilters();
+    const spot = spotData.checkpoints[currentActiveSpotId];
+    const filters = (spot && spot.filters && spot.filters.length > 0)
+        ? spot.filters
+        : communityFilters;
     filterOverlay.src = filters[currentFilterIndex];
     filterOverlay.style.display = 'block';
 }
 
 function changeFilter(direction) {
-    const filters = getActiveFilters();
+    const spot = spotData.checkpoints[currentActiveSpotId];
+    const filters = (spot && spot.filters && spot.filters.length > 0)
+        ? spot.filters
+        : communityFilters;
     if (filters.length <= 1) return;
     currentFilterIndex = (currentFilterIndex + direction + filters.length) % filters.length;
     updateFilterDisplay();
-    filterOverlay.style.opacity = '0.5'; 
+    filterOverlay.style.opacity = '0.5';
     setTimeout(() => filterOverlay.style.opacity = '1', 150);
 }
 
 async function openCamera() {
     try {
-        currentFilterIndex = 0; 
+        currentFilterIndex = 0;
         updateFilterDisplay();
-        cameraModal.style.display = 'flex'; 
+        cameraModal.style.display = 'flex';
         successModal.style.display = 'none';
         
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -1439,8 +1525,9 @@ async function openCamera() {
 }
 
 async function startStream() {
-    if (currentStream) currentStream.getTracks().forEach(track => track.stop());
-    currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    if (currentStream) { currentStream.getTracks().forEach(track => track.stop()); }
+    const constraints = { video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false };
+    currentStream = await navigator.mediaDevices.getUserMedia(constraints);
     videoElement.srcObject = currentStream;
     await new Promise(resolve => videoElement.onloadedmetadata = resolve);
     videoElement.classList.toggle('mirror-video', currentFacingMode === 'user');
@@ -1452,18 +1539,8 @@ function handleCameraError() {
     document.getElementById('fallback-file-input').click();
 }
 
-function handleFallbackUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        capturedImageDataUrl = e.target.result;
-        showSuccessModal();
-    };
-    reader.readAsDataURL(file);
-}
-
 function switchCamera() { currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user'; startStream(); }
+
 function closeCamera() {
     if (currentStream) { currentStream.getTracks().forEach(track => track.stop()); currentStream = null; }
     cameraModal.style.display = 'none'; successModal.style.display = 'none';
@@ -1471,7 +1548,8 @@ function closeCamera() {
 
 function takePhoto() {
     try {
-        const canvas = document.createElement('canvas'); canvas.width = 750; canvas.height = 1000;
+        const canvas = document.createElement('canvas');
+        canvas.width = 750; canvas.height = 1000;
         const ctx = canvas.getContext('2d');
         const vWidth = videoElement.videoWidth; const vHeight = videoElement.videoHeight;
         const targetRatio = 3/4; const vRatio = vWidth / vHeight;
@@ -1483,20 +1561,28 @@ function takePhoto() {
         if (currentFacingMode === 'user') { ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
         ctx.filter = 'brightness(1.05) contrast(1.1)';
         ctx.drawImage(videoElement, sx, sy, sWidth, sHeight, 0, 0, canvas.width, canvas.height);
-        if (currentFacingMode === 'user') ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (currentFacingMode === 'user') { ctx.setTransform(1, 0, 0, 1, 0, 0); }
 
-        if (filterOverlay.style.display !== 'none' && filterOverlay.complete) { ctx.filter = 'none'; ctx.drawImage(filterOverlay, 0, 0, canvas.width, canvas.height); }
+        if (filterOverlay.style.display !== 'none' && filterOverlay.complete) {
+            ctx.filter = 'none'; ctx.drawImage(filterOverlay, 0, 0, canvas.width, canvas.height);
+        }
+        
         capturedImageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
         showSuccessModal();
     } catch (err) { showToast('拍照失敗，請重試'); }
 }
 
 function showSuccessModal() {
-    document.getElementById('success-img').src = capturedImageDataUrl;
-    successModal.style.display = 'flex'; cameraModal.style.display = 'none';
+    successImg.src = capturedImageDataUrl;
+    successModal.style.display = 'flex';
+    cameraModal.style.display = 'none';
     confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, zIndex: 100002 });
 }
-function closeSuccessModal(isRetaking = false) { successModal.style.display = 'none'; if(isRetaking) openCamera(); }
+
+function closeSuccessModal(isRetaking = false) {
+    successModal.style.display = 'none';
+    if(isRetaking) openCamera();
+}
 
 function downloadPhoto() {
     if (!capturedImageDataUrl) return;
@@ -1508,31 +1594,22 @@ function downloadPhoto() {
 function sharePhotoToWhiteboard() {
     if (!capturedImageDataUrl) return;
     let photos = JSON.parse(localStorage.getItem('whiteboard_photos')) || [];
-    photos.unshift(capturedImageDataUrl); localStorage.setItem('whiteboard_photos', JSON.stringify(photos));
-    addPhotoToDOM(capturedImageDataUrl, true); showToast("成功分享至社群！"); closeSuccessModal();
+    photos.unshift(capturedImageDataUrl);
+    localStorage.setItem('whiteboard_photos', JSON.stringify(photos));
+    addPhotoToDOM(capturedImageDataUrl, true);
+    showToast("成功分享至社群！");
+    closeSuccessModal();
+    
     document.querySelector('.bottom-nav .list[data-target="community-view"]').click();
 }
 
 function addPhotoToDOM(imageData, isNew = false) {
-  const whiteboard = document.getElementById('whiteboard');
-  const placeholder = document.getElementById('whiteboard-placeholder');
-  if (placeholder) placeholder.style.display = 'none';
-
-  const img = document.createElement('img');
-  img.src = imageData;
-  img.className = 'whiteboard-photo';
-  img.style.cursor = 'pointer';
-
-  // 点击打开预览
-  img.onclick = function () {
-    openPhotoPreview(imageData);
-  };
-
-  if (isNew) {
-    whiteboard.insertBefore(img, whiteboard.firstChild);
-  } else {
-    whiteboard.appendChild(img);
-  }
+    const whiteboard = document.getElementById('whiteboard');
+    const placeholder = document.getElementById('whiteboard-placeholder');
+    if (placeholder) placeholder.style.display = 'none';
+    const img = document.createElement('img');
+    img.src = imageData; img.className = 'whiteboard-photo';
+    if (isNew) whiteboard.insertBefore(img, whiteboard.firstChild); else whiteboard.appendChild(img);
 }
 
 function loadWhiteboardPhotos() {
@@ -1540,14 +1617,14 @@ function loadWhiteboardPhotos() {
     if (photos.length > 0) photos.forEach(photoData => addPhotoToDOM(photoData));
 }
 
-// ==================== 工具與動畫 ====================
+// ==================== 動態背景生成 (保留原版) ====================
 function initDynamicBackground() {
     const container = document.getElementById('dynamic-bg');
     if (!container) return;
     container.innerHTML = '';
     for (let i = 0; i < 7; i++) {
         const cloud = document.createElement('div'); cloud.className = 'cloud';
-        cloud.style.width = `${160 + Math.random() * 140}px`; cloud.style.height = `${parseFloat(cloud.style.width) * 0.42}px`;
+        const w = 160 + Math.random() * 140; cloud.style.width = `${w}px`; cloud.style.height = `${w * 0.42}px`;
         cloud.style.left = `-${80 + Math.random() * 200}px`; cloud.style.top = `${12 + Math.random() * 48}%`;
         cloud.style.animationDuration = `${85 + Math.random() * 95}s`; cloud.style.animationDelay = `-${Math.random() * 120}s`;
         cloud.style.opacity = `${0.65 + Math.random() * 0.3}`;
@@ -1567,152 +1644,65 @@ function initDynamicBackground() {
 
 function showToast(msg) {
     const container = document.getElementById('toast-container');
-    const toast = document.createElement('div'); toast.className = 'toast-msg'; toast.innerText = msg;
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg'; toast.innerText = msg;
     container.appendChild(toast); setTimeout(() => toast.remove(), 3000);
 }
 
+// 碳足跡計算機功能
 function openCarbonModal() {
   const modal = document.getElementById('carbon-modal');
-  if (modal) { modal.style.display = 'flex'; updateCarbonModalLang(); }
+  if (modal) {
+    modal.style.display = 'flex';
+    updateCarbonModalLang();
+  }
 }
-function closeCarbonModal() { document.getElementById('carbon-modal').style.display = 'none'; }
+
 function updateCarbonModalLang() {
+  if (typeof translations === 'undefined' || typeof currentLang === 'undefined') return;
   document.querySelectorAll('#carbon-modal [data-translate]').forEach(el => {
-    if (translations[currentLang][el.dataset.translate]) el.textContent = translations[currentLang][el.dataset.translate];
+    const key = el.dataset.translate;
+    if (translations[currentLang][key]) {
+      el.textContent = translations[currentLang][key];
+    }
   });
 }
+
 function calculateCarbonFootprint() {
   const type = document.getElementById('transport-type').value;
   const dist = parseFloat(document.getElementById('travel-distance').value);
-  if (isNaN(dist) || dist < 0) return alert('請輸入正確距離');
-  const factors = { bus: 0.085, mtr: 0.035, taxi: 0.22, 'private-car': 0.18, walking: 0, biking: 0 };
-  const total = (dist * factors[type]).toFixed(2);
+  const result = document.getElementById('carbon-result');
   const text = document.getElementById('carbon-result-text');
-  text.textContent = total == 0 ? translations[currentLang].carbon_walking_biking : translations[currentLang].carbon_emission.replace('{emission}', total);
-  document.getElementById('carbon-result').style.display = 'block';
+
+  if (isNaN(dist) || dist < 0) {
+    alert('請輸入正確距離');
+    return;
+  }
+
+  const factors = {
+    bus: 0.085,
+    mtr: 0.035,
+    taxi: 0.22,
+    'private-car': 0.18,
+    walking: 0,
+    biking: 0
+  };
+
+  const total = (dist * factors[type]).toFixed(2);
+
+  if (total == 0) {
+    text.textContent = translations[currentLang].carbon_walking_biking;
+  } else {
+    text.textContent = translations[currentLang].carbon_emission.replace('{emission}', total);
+  }
+
+  result.style.display = 'block';
 }
+
 function resetCarbonCalculator() {
-  document.getElementById('transport-type').value = 'bus'; document.getElementById('travel-distance').value = '';
+  document.getElementById('transport-type').value = 'bus';
+  document.getElementById('travel-distance').value = '';
   document.getElementById('carbon-result').style.display = 'none';
-}
-
-// ==================== 照片预览、下载、删除 ====================
-let currentPreviewData = '';
-
-function openPhotoPreview(dataUrl) {
-  currentPreviewData = dataUrl;
-  const modal = document.getElementById('photo-preview-modal');
-  const img = document.getElementById('preview-img');
-  img.src = dataUrl;
-  modal.style.display = 'flex';
-}
-
-function closePhotoPreview() {
-  document.getElementById('photo-preview-modal').style.display = 'none';
-  currentPreviewData = '';
-}
-
-// 下载当前预览照片
-document.getElementById('preview-download').onclick = function () {
-  if (!currentPreviewData) return;
-  const a = document.createElement('a');
-  a.href = currentPreviewData;
-  a.download = '屯天慢活-' + Date.now() + '.jpg';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-};
-
-// 删除当前照片
-document.getElementById('preview-delete').onclick = function () {
-  if (!currentPreviewData) return;
-  if (!confirm('確定要刪除這張照片嗎？')) return;
-
-  let photos = JSON.parse(localStorage.getItem('whiteboard_photos')) || [];
-  photos = photos.filter(p => p !== currentPreviewData);
-  localStorage.setItem('whiteboard_photos', JSON.stringify(photos));
-
-  // 刷新白板
-  document.getElementById('whiteboard').innerHTML = '';
-  loadWhiteboardPhotos();
-
-  const placeholder = document.getElementById('whiteboard-placeholder');
-  if (photos.length === 0 && placeholder) {
-    placeholder.style.display = 'block';
-  }
-
-  closePhotoPreview();
-  showToast('已刪除照片');
-};
-
-// 关闭预览
-document.getElementById('preview-close').onclick = closePhotoPreview;
-document.getElementById('photo-preview-modal').onclick = function (e) {
-  if (e.target === this) closePhotoPreview();
-};
-
-// ==============================================
-// 自動加載資料夾圖片 + 自動輪播 + 圓點切換
-// ==============================================
-
-async function loadFolderImages(folderPath) {
-  const exts = ["jpg", "jpeg", "png", "webp"];
-  const images = [];
-
-  for (let i = 1; i <= 20; i++) {
-    for (const ext of exts) {
-      const src = `${folderPath}${i}.${ext}`;
-      try {
-        await testImage(src);
-        images.push(src);
-        break;
-      } catch {}
-    }
-  }
-  return images;
-}
-
-function testImage(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = resolve;
-    img.onerror = reject;
-    img.src = src;
-  });
-}
-
-function startGallerySlider(id, images) {
-  if (sliderInterval[id]) clearInterval(sliderInterval[id]);
-
-  const imgEl = document.getElementById(`gallery-img-${id}`);
-  const dotsEl = document.getElementById(`gallery-dots-${id}`);
-  let current = 0;
-
-  dotsEl.innerHTML = "";
-  images.forEach((_, i) => {
-    const dot = document.createElement("div");
-    dot.className = "w-2 h-2 rounded-full bg-white/50 transition hover:bg-white cursor-pointer";
-    dot.onclick = () => {
-      current = i;
-      update();
-    };
-    dotsEl.appendChild(dot);
-  });
-
-  function update() {
-    const dots = dotsEl.querySelectorAll("div");
-    dots.forEach((d, i) => {
-      d.classList.toggle("bg-white", i === current);
-      d.classList.toggle("scale-125", i === current);
-    });
-    imgEl.src = images[current];
-  }
-
-  update();
-  sliderInterval[id] = setInterval(() => {
-    current = (current + 1) % images.length;
-    update();
-  }, 3000);
 }
 </script>
 </body>

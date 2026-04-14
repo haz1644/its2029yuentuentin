@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>屯天慢活 Tuen Tin Pause</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBQL9g8F_CchsfbjbULJdrZMRewePyLYjI&libraries=maps,streetview" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+/* ==================== 基礎與動態背景層 ==================== */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  font-family: 'PingFang HK', 'Poppins', sans-serif;
+  touch-action: manipulation;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+}
+
+#dynamic-bg {
+  position: fixed; inset: 0; z-index: -10; 
+  background: linear-gradient(to bottom, #b3e0d8 0%, #d1f0e8 30%, #e0f6ff 65%, #c8e8d8 100%);
+  overflow: hidden; pointer-events: none;
+}
+.cloud { position: absolute; animation: cloud-drift linear infinite; filter: blur(3px); }
+@keyframes cloud-drift { 0% { transform: translateX(-25vw); } 100% { transform: translateX(125vw); } }
+.leaf { position: absolute; animation: leaf-float linear infinite; pointer-events: none; text-shadow: 0 0 8px rgba(16, 185, 129, 0.3); }
+@keyframes leaf-float {
+  0%   { transform: translateY(-120vh) translateX(0) rotate(0deg); }
+  20%  { transform: translateY(-80vh) translateX(35px) rotate(140deg); }
+  40%  { transform: translateY(-60vh) translateX(-25px) rotate(320deg); }
+  60%  { transform: translateY(-40vh) translateX(45px) rotate(510deg); }
+  80%  { transform: translateY(-20vh) translateX(-30px) rotate(680deg); }
+  100% { transform: translateY(120vh) translateX(0) rotate(900deg); }
+}
+
+/* ==================== 多層漸變海浪動畫 ==================== */
+.ocean-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 260px; z-index: 5; overflow: hidden; pointer-events: none; }
+.ocean-container::before { content: ""; position: absolute; left: 50%; width: 380vw; height: 380vw; transform: translateX(-50%); bottom: calc(-380vw + 50px); border-radius: 43%; background: rgba(0, 31, 102, 0.9); animation: rotate-wave 14s linear infinite; }
+.ocean-container::after { content: ""; position: absolute; left: 50%; width: 370vw; height: 370vw; transform: translateX(-50%); bottom: calc(-370vw + 90px); border-radius: 44%; background: rgba(0, 109, 198, 0.85); animation: rotate-wave 19s linear infinite; }
+.ocean-container .wave-3 { position: absolute; left: 50%; width: 360vw; height: 360vw; transform: translateX(-50%); bottom: calc(-360vw + 130px); border-radius: 45%; background: rgba(10, 120, 160, 0.487); animation: rotate-wave 24s linear infinite; }
+.ocean-container .wave-4 { position: absolute; left: 50%; width: 350vw; height: 350vw; transform: translateX(-50%); bottom: calc(-350vw + 170px); border-radius: 46%; background: rgba(50, 182, 202, 0.57); animation: rotate-wave 29s linear infinite; }
+.ocean-container .wave-5 { position: absolute; left: 50%; width: 340vw; height: 340vw; transform: translateX(-50%); bottom: calc(-340vw + 210px); border-radius: 47%; background: rgba(124, 218, 230, 0.464); animation: rotate-wave 34s linear infinite; }
+.ocean-container .wave-6 { position: absolute; left: 50%; width: 330vw; height: 330vw; transform: translateX(-50%); bottom: calc(-330vw + 250px); border-radius: 48%; background: rgba(188, 255, 244, 0.473); animation: rotate-wave 39s linear infinite; }
+@keyframes rotate-wave { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
+
+/* ==================== 頁面視圖與切換 ==================== */
+#main-content { display: none; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; }
+.page-view { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.page-view.active { display: flex; animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+/* ==================== 底部導航欄 ==================== */
+.bottom-nav { position: fixed; bottom: max(25px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: 380px; max-width: 95vw; height: 70px; background: #1f2937; border-radius: 35px; z-index: 9000; display: none; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+.bottom-nav ul { display: flex; width: 100%; padding: 0; margin: 0; position: relative; }
+.bottom-nav ul li { position: relative; list-style: none; width: 25%; height: 70px; z-index: 2; }
+.bottom-nav ul li a { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; text-decoration: none; cursor: pointer; }
+.bottom-nav ul li a .icon { font-size: 1.8em; transition: 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); color: #9ca3af; }
+.bottom-nav ul li.active a .icon { transform: translateY(-30px); color: #fff; }
+.bottom-nav ul li a .text { position: absolute; color: #fff; font-weight: 600; font-size: 0.85em; background: #9f420f; padding: 4px 10px; border-radius: 12px; opacity: 0; transition: 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); pointer-events: none; white-space: nowrap; }
+.bottom-nav ul li.active a .text { opacity: 1; transform: translateY(-60px); }
+.nav-indicator { position: absolute; top: -25px; left: 0; width: 60px; height: 60px; background: #fd7e14; border-radius: 50%; transition: transform 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); z-index: 1; border: 6px solid #ffd1c1; box-sizing: content-box; transform: translateX(10.5px); }
+
+/* 語言下拉選單 */
+#language-btn { position: relative; }
+.language-dropdown { position: absolute; bottom: 85px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 12px; width: 120px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); z-index: 10000; overflow: hidden; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+#language-btn.open .language-dropdown { opacity: 1; visibility: visible; }
+.lang-option { padding: 12px 20px; font-weight: 600; color: #333; cursor: pointer; text-align: center; }
+.lang-option:hover { background-color: rgba(0,0,0,0.05); }
+
+/* ==================== 首頁視圖 ==================== */
+#home-view { align-items: center; justify-content: center; padding-top: 80px; padding-bottom: 100px; }
+.home-container { background: rgba(255,255,255,0.7); backdrop-filter: blur(15px); border-radius: 24px; padding: 40px; width: 90%; max-width: 800px; max-height: 100%; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.8); }
+
+/* ==================== 指南視圖 & 地圖 ==================== */
+#guide-view { flex-direction: column; justify-content: flex-start; align-items: center; }
+.guide-content-view { display: none; width: 100%; height: 100%; overflow: hidden; }
+.guide-content-view.active { display: block; }
+#map-viewport { position: relative; width: 100vw; height: 100vh; overflow: hidden; touch-action: none; cursor: grab; display: flex; align-items: center; justify-content: center; }
+#map-viewport:active { cursor: grabbing; }
+
+#map-container { display: inline-block; will-change: transform; transition: transform 0.05s linear; }
+.map-stage { position: relative; width: 1200px; aspect-ratio: 1000 / 600; }
+.decoration-bg { position: absolute; inset: 0; background-image: url('images/spot-bg.png'); background-size: contain; background-repeat: no-repeat; background-position: center; opacity: 0.9; z-index: 2; pointer-events: none; }
+
+/* 景點標籤與連線 */
+.custom-spot-card { position: absolute; width: 16%; min-width: 135px; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 20; transform: translate(-50%, -50%); text-align: center; }
+.custom-spot-card:hover img { filter: drop-shadow(0 0 15px #10b981) drop-shadow(0 0 30px #34d399); }
+.custom-spot-card:hover .spot-label-box { background: #064e3b; border-color: #064e3b; }
+.custom-spot-card:hover .spot-name { color: white; }
+.custom-spot-card:hover { transform: translate(-50%, -50%) scale(1.1); }
+.custom-spot-card img { width: 100%; height: auto; display: block; margin: 0 auto; }
+.spot-label-box { display: inline-block; margin: 10px auto 0; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px); padding: 4px 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 4px 15px rgba(0,0,0,0.06); transition: all 0.3s; }
+.spot-name { font-size: 16px; font-weight: 800; color: #064e3b; white-space: nowrap; margin: 0; }
+.route-svg { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.transport-label { position: absolute; background: white; padding: 5px 14px; border-radius: 20px; font-size: clamp(11px, 0.75vw, 13px); font-weight: bold; border: 1.5px solid currentColor; transform: translate(-50%, -50%); z-index: 15; pointer-events: none; }
+
+/* 指南側邊欄 & 文字視圖 */
+.itinerary-text-view {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 30px 30px 0 0; padding: 120px 24px; box-sizing: border-box; overflow-y: auto; color: #1f2937; display: none; box-shadow: 0 -10px 40px rgba(0,0,0,0.1); animation: slideUp 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+@keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(15%); opacity: 1; } }
+.itinerary-text-view h1 { text-align: left !important; margin-left: 0 !important; padding-left: 0 !important; }
+.itinerary-item { background: rgba(255,255,255,0.9); border-left: 5px solid #10b981; padding: 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: left; }
+
+#guide-sidebar {
+  position: fixed;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  gap: 15px;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(8px);
+  padding: 15px;
+  border-radius: 30px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+/* 手機版才加上安全區，電腦版不動 */
+@media (max-width: 767px) {
+  #guide-sidebar {
+    bottom: calc(120px + env(safe-area-inset-bottom));
+    top: auto;
+    right: 50%;
+    transform: translateX(50%);
+    flex-direction: row;
+  }
+}
+
+.sidebar-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: white;
+  color: #064e3b;
+  font-size: 1.4rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.sidebar-btn:hover, .sidebar-btn.active {
+  background: #064e3b;
+  color: white;
+  transform: scale(1.1);
+}
+
+/* ==================== 社群視圖 ==================== */
+#community-view { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 120px; padding-bottom: 100px; overflow-y: auto; }
+.community-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(15px); padding: 40px; border-radius: 24px; text-align: center; width: 90%; max-width: 800px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+#whiteboard { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; width: 100%; }
+.whiteboard-photo { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: transform 0.3s; }
+.whiteboard-photo:hover { transform: scale(1.05); }
+
+/* ==================== 詳情頁 ==================== */
+#detail-section { position: fixed; inset: 0; background: rgba(241, 255, 210, 0.808); backdrop-filter: blur(10px); z-index: 8000; display: none; opacity: 0; transition: 0.5s; overflow-y: auto; padding-bottom: 50px; }
+.audio-guide audio { width: 100%; height: 40px; margin-top: 10px; border-radius: 20px; outline: none; }
+
+/* ==================== AR 相機與成功彈窗 ==================== */
+#camera-modal { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(25px) saturate(180%); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+.camera-frame-container { position: relative; width: 85vw; max-width: 450px; aspect-ratio: 3 / 4; background: transparent; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; }
+#camera-video { width: 100%; height: 100%; object-fit: cover; filter: brightness(1.05) contrast(1.1); }
+#camera-filter-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 10; transition: opacity 0.2s; opacity: 1; }
+.mirror-video { transform: scaleX(-1); }
+.camera-actions { margin-top: 30px; display: flex; align-items: center; gap: 40px; }
+.circle-btn { width: 50px; height: 50px; background: rgba(0, 0, 0, 0.6); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid rgba(255,255,255,0.3); font-size: 20px; transition: 0.2s; user-select: none; }
+.circle-btn:active { transform: scale(0.9); }
+.btn-capture { width: 72px; height: 72px; background: white; border-radius: 50%; border: 5px solid rgba(0,0,0,0.1); box-shadow: 0 0 0 4px white; cursor: pointer; transition: transform 0.1s; }
+.btn-capture:active { transform: scale(0.9); }
+.btn-switch-camera { background: rgba(0,0,0,0.1); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; font-size: 20px; cursor: pointer; color: white; }
+
+#success-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10001; display: none; align-items: center; justify-content: center; flex-direction: column; }
+.success-image { max-width: 80vw; max-height: 70vh; border-radius: 12px; border: 3px solid white; position: relative; z-index: 1; }
+
+/* ==================== 模態框 (README / Info) ==================== */
+.custom-modal { position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
+.custom-modal.active { display: flex; opacity: 1; }
+.modal-content-box { background: white; padding: 40px; border-radius: 20px; width: 90%; max-width: 700px; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: scale(0.95); transition: transform 0.3s; }
+.custom-modal.active .modal-content-box { transform: scale(1); }
+.modal-close-btn { position: absolute; top: 15px; right: 15px; background: #f1f5f9; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #555; transition: all 0.2s; }
+.modal-close-btn:hover { background: #e2e8f0; transform: rotate(90deg); }
+
+/* Header & Intro */
+/* ==================== 電腦版 Header（原樣不變） ==================== */
+.site-header {
+  position: fixed;
+  top: 30px;
+  left: 40px;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  height: 70px;
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  opacity: 0;
+  transition: opacity 1s;
+}
+.header-accent {
+  width: 12px;
+  height: 100%;
+  background: #064e3b;
+}
+.header-content {
+  padding: 0 25px;
+}
+.site-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #064e3b;
+  line-height: 1.1;
+  margin:0;
+}
+.site-subtitle {
+  color: #059669;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  font-size: 11px;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+/* ==================== 手機版 Header（風格完全一樣，只是縮小） ==================== */
+@media (max-width: 768px) {
+  .site-header {
+    position: fixed !important;
+    top: 12px !important;
+    left: 20px !important;
+    z-index: 9999 !important;
+    height: 44px !important;
+    background: rgba(255,255,255,0.95) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+    display: flex !important;
+    align-items: center !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    overflow: hidden !important;
+    transition: all 0.6s ease-out !important;
+  }
+
+  /* 重點：當頁面開始探索後才顯示 */
+  body.journey-started .site-header {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .header-accent {
+    width: 5px !important;
+    height: 100% !important;
+    background: #064e3b !important;
+  }
+  .header-content {
+    padding: 0 12px !important;
+  }
+  .site-title {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    color: #064e3b !important;
+    margin: 0 !important;
+    line-height: 1.1 !important;
+  }
+  .site-subtitle {
+    font-size: 10px !important;
+    color: #059669 !important;
+    margin: 0 !important;
+    letter-spacing: 0.1em !important;
+  }
+}
+
+#intro-screen { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(15px); transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1s; }
+.intro-card { width: 90vw; height: 90vh; background: rgba(255,255,255,0.9); border-radius: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; border: 1px solid rgba(255,255,255,0.8); }
+
+#toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 10005; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.toast-msg { background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; animation: fadeinout 3s forwards; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+@keyframes fadeinout { 0% { opacity: 0; transform: translateY(-20px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-20px); } }
+
+/* 碳足跡計算機樣式 */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 10002; display: none; align-items: center; justify-content: center; }
+.modal-content { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 500px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); position: relative; }
+.carbon-form { margin: 20px 0; display: flex; flex-direction: column; gap: 15px; }
+.carbon-form label { font-weight: 600; color: #064e3b; font-size: 14px; }
+.carbon-form select, .carbon-form input { padding: 10px 15px; border: 1px solid #e2e8f0; border-radius: 10px; font-family: inherit; }
+.carbon-result { margin: 20px 0; padding: 15px; background: #f0fdf4; border-radius: 10px; border-left: 4px solid #10b981; display: none; }
+.carbon-result h4 { margin: 0 0 8px 0; color: #064e3b; }
+.carbon-btn-group { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.carbon-btn { padding: 8px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-calculate { background: #059669; color: white; }
+.btn-calculate:hover { background: #064e3b; }
+.btn-reset { background: #f1f5f9; color: #4b5563; }
+
+@media (max-width: 768px) {
+    /* 把這行刪掉 或 註解掉！！ */
+    /* .site-header { display: none; } */
+
+    .map-stage { width: 900px; }
+    .custom-spot-card { width: 22% !important; min-width: 100px !important; }
+    .transport-label { font-size: 10px !important; padding: 3px 10px !important; }
+
+    #guide-sidebar { top: auto !important; bottom: 120px !important; right: 50% !important; transform: translateX(50%) !important; flex-direction: row !important; padding: 8px 16px !important; border-radius: 40px !important; gap: 10px !important; background: rgba(255,255,255,0.9) !important; z-index: 101 !important; transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1) !important; }
+    .sidebar-btn { width: 42px !important; height: 42px !important; font-size: 1.2rem !important; }
+
+    .itinerary-text-view { padding: 80px 16px 130px 16px !important; border-top-left-radius: 24px !important; border-top-right-radius: 24px !important; max-height: 80vh !important; z-index: 100 !important; }
+    .itinerary-text-view h1 { padding-top: 10px !important; margin-top: 0 !important; font-size: 24px !important; }
+
+    @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(20%); opacity: 1; } }
+
+    .bottom-nav { width: 95vw !important; height: 65px !important; bottom: 15px !important; }
+    .bottom-nav ul li { height: 65px !important; }
+    .bottom-nav ul li a .icon { font-size: 1.5em !important; }
+    .nav-indicator { width: 52px !important; height: 52px !important; top: -22px !important; }
+    .camera-frame-container { width: 90vw !important; aspect-ratio: 3/4 !important; }
+    .camera-actions { gap: 30px !important; margin-top: 20px !important; }
+    .btn-capture { width: 65px !important; height: 65px !important; }
+    .ocean-container { height: 220px !important; }
+    .home-container, .community-card { padding: 24px !important; }
+}
+
+/* 電腦版首頁文字靠左排版 */
+@media (min-width: 768px) {
+  .home-text-container {
+    text-align: left !important;
+  }
+  .home-text-container h1,
+  .home-text-container p {
+    text-align: left !important;
+    margin-left: 0 !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="dynamic-bg"></div>
+<div class="ocean-container">
+  <div class="wave-3"></div>
+  <div class="wave-4"></div>
+  <div class="wave-5"></div>
+  <div class="wave-6"></div>
+</div>
+
+<div id="intro-screen">
+    <div class="intro-card">
+        <h1 class="text-6xl md:text-8xl font-black text-emerald-900 mb-6 tracking-tight leading-tight">
+            屯天慢活<br>
+            <span class="text-3xl md:text-5xl text-emerald-600 tracking-[0.2em] uppercase mt-4 block">Tuen Tin Pause</span>
+        </h1>
+        <div class="max-w-4xl mx-auto my-10">
+            <p class="text-lg md:text-2xl text-gray-700 leading-loose">
+                這是一本關於慢活與生態的指南。我們希望帶領你走進屯門與天水圍的自然秘境，遠離都市的喧囂。
+            </p>
+        </div>
+        <button onclick="startJourney()" class="group relative px-10 py-5 bg-emerald-700 text-white font-bold text-xl rounded-full overflow-hidden shadow-lg hover:scale-105 transition-all">
+            <span class="relative z-10">開始探索</span>
+        </button>
+    </div>
+</div>
+
+<div id="story-modal" class="custom-modal" onclick="closeAllModals()">
+  <div class="modal-content-box max-w-3xl" onclick="event.stopPropagation()">
+    <button class="modal-close-btn" onclick="closeAllModals()">&times;</button>
+    <h2 class="text-2xl font-bold text-emerald-900 mb-4">📖 漁民阿輝的故事</h2>
+    <div id="story-content" class="text-gray-700 text-lg leading-relaxed whitespace-pre-line"></div>
+  </div>
+</div>
+
+<header class="site-header" id="main-header">
+    <div class="header-accent"></div>
+    <div class="header-content">
+        <h1 class="site-title">屯天慢活</h1>
+        <p class="site-subtitle">Tuen Tin Pause</p>
+    </div>
+</header>
+
+<main id="main-content">
+    
+    <section id="home-view" class="page-view active">
+        <div class="home-container" id="home-content-target"></div>
+    </section>
+
+    <section id="guide-view" class="page-view">
+        <div id="map-viewport" class="guide-content-view active">
+            <div id="map-container" class="origin-top-left">
+                <div class="map-stage" id="map-stage">
+                    <div class="decoration-bg"></div>
+                    <svg class="route-svg" id="route-svg" viewBox="0 0 1000 600"></svg>
+                </div>
+            </div>
+        </div>
+
+        <div id="itinerary-day-1" class="guide-content-view itinerary-text-view max-w-4xl mx-auto"></div>
+        <div id="itinerary-day-2" class="guide-content-view itinerary-text-view max-w-4xl mx-auto"></div>
+
+        <div id="guide-sidebar">
+            <button class="sidebar-btn sidebar-toggle-btn active" data-target="map-viewport" data-translate-title="guide_page.sidebar_map">
+                <ion-icon name="map-outline"></ion-icon>
+            </button>
+            <button class="sidebar-btn sidebar-toggle-btn" data-target="itinerary-day-1" data-translate-title="guide_page.sidebar_day1">1</button>
+            <button class="sidebar-btn sidebar-toggle-btn" data-target="itinerary-day-2" data-translate-title="guide_page.sidebar_day2">2</button>
+            
+            <div class="w-px h-8 bg-gray-300 md:w-8 md:h-px my-1 mx-2"></div>
+            
+            <button class="sidebar-btn info-trigger-btn" data-action="showHotels" data-translate-title="guide_page.sidebar_hotels">
+                <ion-icon name="bed-outline"></ion-icon>
+            </button>
+            <button class="sidebar-btn info-trigger-btn" data-action="showTransport" data-translate-title="guide_page.sidebar_transport">
+                <ion-icon name="bus-outline"></ion-icon>
+            </button>
+        </div>
+    </section>
+
+    <section id="community-view" class="page-view">
+        <div class="community-card">
+            <h1 class="text-4xl font-black text-emerald-900 mb-6" data-translate="community_title">社群</h1>
+            <button onclick="openCamera()" class="px-8 py-4 bg-emerald-700 text-white rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-lg flex items-center gap-2 mx-auto">
+                <ion-icon name="camera-outline" class="text-2xl"></ion-icon>
+                <span data-translate="open_camera_btn">開啟相機，分享你的旅程</span>
+            </button>
+            
+            <div id="whiteboard">
+                <p id="whiteboard-placeholder" class="col-span-full text-gray-500 my-10" data-translate="whiteboard_placeholder">分享你的第一张照片吧！</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<nav class="bottom-nav" id="main-nav">
+    <ul>
+        <div class="nav-indicator"></div>
+        <li class="list active" data-target="home-view">
+            <a href="#"><span class="icon"><ion-icon name="home-outline"></ion-icon></span><span class="text" data-translate="nav_home">首頁</span></a>
+        </li>
+        <li class="list" data-target="guide-view">
+            <a href="#"><span class="icon"><ion-icon name="map-outline"></ion-icon></span><span class="text" data-translate="nav_guide">指南</span></a>
+        </li>
+        <li class="list" data-target="community-view">
+            <a href="#"><span class="icon"><ion-icon name="people-outline"></ion-icon></span><span class="text" data-translate="nav_community">社群</span></a>
+        </li>
+        <li class="list" id="language-btn">
+            <a href="#"><span class="icon"><ion-icon name="language-outline"></ion-icon></span><span class="text" data-translate="nav_language">語言</span></a>
+            <div class="language-dropdown">
+                <div class="lang-option" data-lang="en">English</div>
+                <div class="lang-option" data-lang="ch">中文</div>
+            </div>
+        </li>
+    </ul>
+</nav>
+
+<section id="detail-section">
+    <button class="fixed top-6 right-6 md:top-10 md:right-10 z-[8001] bg-white text-emerald-900 px-6 py-3 rounded-full font-bold shadow-lg hover:bg-emerald-50 transition flex items-center gap-2" onclick="closeDetail()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span data-translate="detail_close_btn">返回</span>
+    </button>
+    <div class="max-w-6xl mx-auto p-6 pt-24 md:p-20">
+        <h2 id="detail-name" class="text-4xl md:text-6xl font-black mb-8 text-emerald-900"></h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+                <div id="detail-eco-text" class="text-lg text-gray-700 leading-relaxed bg-white/80 backdrop-blur p-8 rounded-3xl shadow-sm mb-6"></div>
+                <div id="detail-extra-container"></div>
+            </div>
+            <div>
+                <div id="street-view" style="height: 400px; border-radius: 30px; background: #eee; box-shadow: 0 10px 30px rgba(0,0,0,0.1);"></div>
+                <div id="detail-special-action" class="mt-8"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="readme-modal" class="custom-modal">
+    <div class="modal-content-box">
+        <button class="modal-close-btn">&times;</button>
+        <h2 class="text-3xl font-bold text-emerald-900 mb-6" data-translate="readme_title">關於此項目</h2>
+        <p class="text-gray-700 leading-loose text-lg" data-translate="readme_text"></p>
+    </div>
+</div>
+
+<div id="info-modal" class="custom-modal">
+    <div class="modal-content-box p-8">
+        <button class="modal-close-btn">&times;</button>
+        <h3 id="info-panel-title" class="text-2xl font-bold text-emerald-900 mb-6"></h3>
+        <div id="info-panel-body" class="space-y-4"></div>
+    </div>
+</div>
+
+<div id="carbon-modal" class="modal-overlay" onclick="closeCarbonModal()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <h3 class="text-green-700 font-bold text-xl mb-4" data-translate="carbon_title">🌱 碳足跡計算機</h3>
+    
+    <div class="carbon-form">
+      <label for="transport-type" data-translate="carbon_transport">出行方式</label>
+      <select id="transport-type">
+        <option value="bus" data-translate="carbon_transport_bus">公共巴士</option>
+        <option value="mtr" data-translate="carbon_transport_mtr">港鐵</option>
+        <option value="taxi" data-translate="carbon_transport_taxi">計程車</option>
+        <option value="private-car" data-translate="carbon_transport_private_car">私家車</option>
+        <option value="walking" data-translate="carbon_transport_walking">步行</option>
+        <option value="biking" data-translate="carbon_transport_biking">騎行</option>
+      </select>
+
+      <label for="travel-distance" data-translate="carbon_distance">出行距離 (公里)</label>
+      <input type="number" id="travel-distance" min="0" step="0.1" placeholder="請輸入距離">
+    </div>
+
+    <div class="carbon-result" id="carbon-result">
+      <h4 data-translate="carbon_result_title">你的碳排放量</h4>
+      <p id="carbon-result-text"></p>
+      <p class="text-sm text-gray-600" data-translate="carbon_tip">選擇公共交通可減少碳排放 💚</p>
+    </div>
+
+    <div class="carbon-btn-group">
+      <button class="carbon-btn btn-reset" onclick="resetCarbonCalculator()" data-translate="carbon_reset">重置</button>
+      <button class="carbon-btn btn-calculate" onclick="calculateCarbonFootprint()" data-translate="carbon_calculate">計算</button>
+    </div>
+
+    <button onclick="closeCarbonModal()" class="carbon-btn btn-reset mt-4 w-full" data-translate="carbon_close">關閉</button>
+  </div>
+</div>
+
+<div id="camera-modal">
+    <div class="camera-frame-container">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <img id="camera-filter-overlay" src="" alt="景點濾鏡">
+    </div>
+    <div class="camera-actions">
+        <button class="circle-btn" onclick="closeCamera()">✕</button>
+        <button class="circle-btn" onclick="changeFilter(-1)">＜</button>
+        <button class="btn-capture" aria-label="拍照" onclick="takePhoto()"></button>
+        <button class="circle-btn" onclick="changeFilter(1)">＞</button>
+        <button class="btn-switch-camera" onclick="switchCamera()">🔄</button>
+    </div>
+</div>
+
+<div id="success-modal">
+    <img id="success-img" class="success-image" src="" alt="拍攝成功">
+    <div style="margin-top:30px; display:flex; gap:20px;">
+        <button class="circle-btn" onclick="closeSuccessModal(true)" title="重拍"><ion-icon name="close-outline"></ion-icon></button>
+        <button class="circle-btn" onclick="downloadPhoto()" title="下載儲存"><ion-icon name="download-outline"></ion-icon></button>
+        <button class="circle-btn bg-emerald-600 border-emerald-400" onclick="sharePhotoToWhiteboard()" title="分享至社群"><ion-icon name="checkmark-outline"></ion-icon></button>
+    </div>
+</div>
+
+<input type="file" id="fallback-file-input" accept="image/*" capture="user" style="display: none;" onchange="handleFallbackUpload(event)">
+<div id="toast-container"></div>
+
+<!-- 照片预览弹窗（下载+删除） -->
+<div id="photo-preview-modal" class="fixed inset-0 z-[10002] bg-black/90 hidden items-center justify-center flex-col">
+  <img id="preview-img" class="max-h-[80vh] max-w-[90vw] rounded-lg border-2 border-white">
+  <div class="mt-6 flex gap-4">
+    <button id="preview-download" class="px-6 py-3 bg-white text-black rounded-full font-bold">
+      <ion-icon name="download-outline"></ion-icon> 下载
+    </button>
+    <button id="preview-delete" class="px-6 py-3 bg-red-600 text-white rounded-full font-bold">
+      <ion-icon name="trash-outline"></ion-icon> 删除
+    </button>
+    <button id="preview-close" class="px-6 py-3 bg-gray-700 text-white rounded-full font-bold">
+      <ion-icon name="close-outline"></ion-icon> 关闭
+    </button>
+  </div>
+</div>
+
+<script>
+// ==================== 語言與資料配置 ====================
+const translations = {
+    en: { 
+        nav_home: 'Home', nav_guide: 'Guide', nav_community: 'Community', nav_language: 'Language', 
+        detail_close_btn: 'Back',
+        readme_button_text: 'README',
+        readme_title: 'About This Project',
+        readme_text: 'This is a digital guidebook aimed at promoting sustainable and slow tourism in Tuen Mun and Tin Shui Wai. Respect nature, travel light.<br><br>Using some of the functions will require access to your camera, and this will only proceed with your consent.',
+        home_content: {
+            tagline: "Explore Heritage.<br><span class='text-orange-500 font-black'>Respect Nature.</span><br>Travel Light.",
+            intro: [ "This is a 2-day guidebook about slowing down and enjoying ecology." ],
+            sdgs: [
+                { id: 11, text: "Sustainable Cities: Highlights cultural and ecological sites." },
+                { id: 12, text: "Responsible Consumption: Digital-only format reduces waste." },
+                { id: 13, text: "Climate Action: Prioritizes public transport." }
+            ],
+            button: "Carbon Footprint Calculator"
+        },
+        community_title: 'Community', open_camera_btn: 'Open Camera & Share', whiteboard_placeholder: 'Share your first photo!', 
+        guide_page: {
+            sidebar_map: 'Map', sidebar_day1: 'Day 1', sidebar_day2: 'Day 2',
+            sidebar_hotels: 'Hotels', sidebar_transport: 'Transport',
+            panel_title_hotels: 'Preferred Hotels', panel_title_transport: 'Transportation Routes',
+            itinerary_title_day1: 'Day 1 Itinerary', itinerary_title_day2: 'Day 2 Itinerary',
+            audio_guide_title: 'Audio Guide', special_action_title: 'Share your recording'
+        },
+        carbon_title: '🌱 Carbon Footprint Calculator',
+        carbon_transport: 'Transportation',
+        carbon_distance: 'Distance (km)',
+        carbon_result_title: 'Your Carbon Emission',
+        carbon_tip: 'Public transport reduces carbon emissions 💚',
+        carbon_reset: 'Reset',
+        carbon_calculate: 'Calculate',
+        carbon_close: 'Close',
+        carbon_walking_biking: 'Walking / Biking = 0 carbon!',
+        carbon_emission: 'Emission: {emission} kg CO₂e',
+
+        carbon_transport_bus: 'Public Bus',
+        carbon_transport_mtr: 'MTR',
+        carbon_transport_taxi: 'Taxi',
+        carbon_transport_private_car: 'Private Car',
+        carbon_transport_walking: 'Walking',
+        carbon_transport_biking: 'Biking',
+    },
+    ch: { 
+        nav_home: '首頁', nav_guide: '指南', nav_community: '社群', nav_language: '語言', 
+        detail_close_btn: '返回',
+        readme_button_text: '關於項目',
+        readme_title: '關於此項目',
+        readme_text: '這是一份旨在推廣屯門及天水圍可持續慢活旅遊的數位指南。尊重自然，輕裝出行。本指南結合地理資訊、擴增實境濾鏡及語音導賞，提供沉浸式體驗。<br><br>使用部分功能會調取您的攝像機權限，這需要您的同意才會進行。',
+        home_content: {
+            tagline: "探索文化遺產<br><span class='text-5xl md:text-7xl block font-black text-orange-500 mt-1'>•尊重自然</span><span class='text-2xl md:text-3xl block opacity-90 mt-1'>輕裝出行</span>",
+            intro: [ "這是一本為期兩天，關於慢活與生態的指南。<br>本計畫旨在透過數位化、無紙化的指南，促進永續城市發展和負責任的旅遊" ],
+            sdgs: [
+                { id: 11, text: "永續城市: 重點介紹文化和生態景點，促進社區與遊客關係。" },
+                { id: 12, text: "負責任的消費: 透過純數位化形式減少浪費，並推廣‘無痕旅遊’實踐。" },
+                { id: 13, text: "氣候行動: 通過優先使用公共交通來減少碳排放。" }
+            ],
+            button: "碳足跡計算機"
+        },
+        community_title: '社群', open_camera_btn: '開啟相機，分享你的旅程', whiteboard_placeholder: '分享你的第一张照片吧！', 
+        guide_page: {
+            sidebar_map: '地圖', sidebar_day1: '第一天', sidebar_day2: '第二天',
+            sidebar_hotels: '酒店', sidebar_transport: '交通',
+            panel_title_hotels: '推薦酒店', panel_title_transport: '交通路線',
+            itinerary_title_day1: '第一天行程', itinerary_title_day2: '第二天行程',
+            audio_guide_title: '聲音導航', special_action_title: '分享你的錄音'
+        },
+
+        carbon_transport_bus: '公共巴士',
+        carbon_transport_mtr: '港鐵',
+        carbon_transport_taxi: '計程車',
+        carbon_transport_private_car: '私家車',
+        carbon_transport_walking: '步行',
+        carbon_transport_biking: '騎行',
+        
+        carbon_title: '🌱 碳足跡計算機',
+        carbon_transport: '出行方式',
+        carbon_distance: '出行距離 (公里)',
+        carbon_result_title: '你的碳排放量',
+        carbon_tip: '選擇公共交通可減少碳排放 💚',
+        carbon_reset: '重置',
+        carbon_calculate: '計算',
+        carbon_close: '關閉',
+        carbon_walking_biking: '步行/騎行 = 0 碳排',
+        carbon_emission: '碳排放量：{emission} 公斤 CO₂e',
+    }
+};
+
+const spotData = {
+    hotels: [
+        { 
+            id: 'pentahotel', 
+            name: { en: 'Pentahotel HK', ch: '香港屯門貝爾特酒店' }, 
+            desc: { 
+                en: "This hotel is chosen for its commitment to being eco-friendly. It is located in the city center, allowing guests to use the MTR instead of private shuttles, supporting SDG 11.", 
+                ch: "這家酒店因其對環保的承諾而被選中。酒店位於市中心，方便住客利用港鐵系統而非私人接駁車，從而支持 SDG 11。" 
+            } 
+        },
+        { 
+            id: 'harbour-plaza', 
+            name: { en: 'Harbour Plaza Resort City', ch: '嘉湖海逸酒店' }, 
+            desc: { 
+                en: "An eco-friendly hotel in Tin Shui Wai with easy access to Wetland Park. It promotes sustainable tourism by encouraging low-impact travel methods in the New Territories.", 
+                ch: "位於天水圍的環保酒店，鄰近濕地公園。透過推廣新界低影響的旅遊方式，支持 SDG 12 下的永續觀光。" 
+            } 
+        }
+    ],
+    checkpoints: {
+        '1': { 
+            name: { en: "Tai Lam Chung Reservoir", ch: "大欖涌水庫" }, day: 1, lat: 22.3883, lng: 114.0150, pos: { left: '65%', top: '70%' }, img: '大欖涌水庫.png',
+            eco: { 
+                en: "Famous for the 'Thousand Island' view and its floating solar system that generates 120,000 units of clean electricity yearly. This site directly supports SDG 13.", 
+                ch: "以「千島湖」美景聞名，設有浮動太陽能發電系統，每年產生 12 萬度綠電。此處直接支持 SDG 13 並實踐「無痕山林」。" 
+            },
+            filters: ["images/filter/filter_Reservior.png", "images/filter/filter_Reservior_2.png"], connectTo: '2', transport: 'K51 Bus', transportColor: '#f59e0b',
+            transportDetail: {
+                en: `• Bus K51: Tuen Mun Station → Tai Lam Chung Reservoir
+• Frequency: every 15–20 minutes
+• Journey time: around 25 minutes
+• Payment: Octopus & QR code accepted`,
+                ch: `• 巴士 K51：屯門站 → 大欖涌水庫
+• 班次：每15–20分鐘一班
+• 車程：約25分鐘
+• 支付方式：八達通、二維碼均可`
+            },
+            contentBlocks: [
+                { heading: { en: "Explore", ch: "探索景點" }, items: [{ name: { en: "Main Dam & Thousand Island View", ch: "主壩與千島湖清景" } }] }
+            ]
+        },
+        '2': {
+            name: { en: "Tuen Mun Golden Beach", ch: "屯門黃金海岸" },
+            day: 1,
+            lat: 22.3715, lng: 113.9870,
+            pos: { left: '42%', top: '72%' },
+            img: '黃金海岸沙灘.png',
+            eco: {
+                en: "Features 'Blue-Green infrastructure' to reduce the heat island effect. It supports SDG 11 by creating green urban spaces and encouraging walking over car use.",
+                ch: "採用「藍綠基礎設施」設計以減少熱島效應。透過創造綠色城市空間並鼓勵步行，支持 SDG 11。"
+            },
+            filters: ["images/filter/filter_GoldenBeach.png", "images/filter/filter_GoldenBeach_2.png"],
+            connectTo: '3',
+            transport: 'K52 Bus', transportColor: '#d97706',
+            transportDetail: {
+                en: `• Bus K52: Tuen Mun Station → Golden Beach
+• Alight at Golden Beach / Coastal Walk stop
+• Scenic route along Castle Peak Road
+• Less frequent in the evening, plan ahead`,
+                ch: `• 巴士 K52：屯門站 → 黃金海岸
+• 下車點：黃金泳灘／海濱長廊
+• 途經青山公路，沿途海景
+• 晚間班次較疏，建議提早出發`
+            },
+
+            story: {
+                ch: `2012 年12 月31 日，香港水域正式禁止拖網捕魚。
+        這項政策是為了保護受破壞的海床和枯竭的海洋資源。
+        但對於捕魚30年的霍家輝來說，這意味著他的生計突然斷了。
+        村裡人都叫他阿輝。
+
+        拖網捕魚的方式被漁民稱作「海底割草機」，
+        漁網像一個大口袋在海底拖行，把沿途的一切生物都撈上來，對海床生態破壞很大。
+        禁令一出，香港水域不再允許這種作業方式。
+
+        阿輝的漁船停在了碼頭邊，漁網收了上來。
+        他不知道接下來該怎麼辦。
+
+        漁農自然護理署在2010年推出了「漁業生態旅遊試驗計畫」，
+        訓練漁民成為生態旅遊導賞員。
+        到2013年初，已有超過300名漁民接受培訓，阿輝就是其中之一。
+
+        2013年2月，30多名中學生來到屯門三聖邨，
+        參加一次海陸生態導賞之旅，帶隊的就是阿輝。
+        這是他第一次以導賞員身份帶團。
+
+        他帶學生走進三聖墟海鮮市場，介紹各種海產；
+        再登上漁船，示範泥鯭籠、近岸漸網。
+        當網拉起，花蟹、泥鯭活蹦亂跳，學生們開心鼓掌。
+
+        上岸後，阿輝鬆了一口氣。
+        他說：「做導賞員比出海捕魚難多了。」
+        「打魚只要坐在駕駛台；現在要說話，我會口窒窒。」
+
+        但學生很喜歡這次體驗：
+        「他們最清楚漁民生活，全部親身體驗，不是靠背書。」
+
+        阿輝說：「禁止拖網後，漁民很難找工作。
+        現在鋪了這條出路，是好的。」
+
+        當年初春，阿輝站在三聖邨碼頭，望著眼前這片海。
+        一輩子靠海吃海的人，找到了繼續守護這片海的新方式。`,
+
+                en: `On December 31, 2012, trawling was banned in Hong Kong waters.
+        The policy was introduced to protect damaged seabeds and declining fish stocks.
+        But for Fok Ka-fai, who had fished for 30 years, it meant his livelihood had ended.
+        Villagers called him Ah Fai.
+
+        Trawling was known as an “underwater bulldozer”.
+        The net dragged along the seabed, scooping up everything and destroying the ecosystem.
+        After the ban, this method was no longer allowed.
+
+        Ah Fai’s boat sat idle. His nets were stored away.
+        He didn’t know what to do next.
+
+        In 2010, AFCD launched the Fisheries Eco-tourism Pilot Scheme,
+        training fishermen to become eco-guides.
+        By early 2013, over 300 fishermen joined — including Ah Fai.
+
+        One day in February 2013, over 30 students came to Sam Shing Estate,
+        joining a land-and-sea eco-tour.
+        Ah Fai was their guide — his first time leading a tour.
+
+        He took students to the seafood market, explaining each catch.
+        On the boat, he showed them mud-crab traps and fine sustainable nets.
+        When the net lifted up with crabs and fish, the students cheered loudly.
+
+        Afterward, Ah Fai sighed in relief.
+        “Being a guide is harder than fishing,” he said.
+        “Fishing was easy. Now I have to speak — I stutter.”
+
+        But the students loved it:
+        “They know fisher life best. They lived it. They don’t just read from books.”
+
+        Ah Fai said: “After the trawling ban, fishermen struggled.
+        This new path is good for us.”
+
+        In that early spring, Ah Fai stood at the pier, looking out to sea.
+        A man who once lived from the sea had found a new way to protect it.`
+            },
+
+            contentBlocks: [
+                { heading: { en: "Explore", ch: "探索景點" }, items: [{ name: { en: "Golden Beach & Coastal Trail", ch: "黃金泳灘與海濱步道" } }] },
+                {
+                    heading: { en: "Sustainable Dining", ch: "可持續餐飲" },
+                    items: [
+                        { name: { en: "Po Leung Kuk Delish One", ch: "保良局 Delish One" } },
+                        { name: { en: "Sam Shing Hui Seafood", ch: "三聖墟海鮮市場" } },
+                        { name: { en: "Ho King Canteen", ch: "河景餐廳" } }
+                    ]
+                },
+                {
+                    heading: { en: "Local Story", ch: "📖 在地漁民故事" },
+                    items: [{ name: { ch: "閱讀阿輝的故事", en: "Read Ah Fai's Story" }, isStory: true }]
+                }
+            ],
+            uploadLink: "https://drive.google.com/drive/folders/1eVPEbiAWoS-AcTr-2rDjKlKp7XJnqFHe"
+        },
+        '3': {
+            name: { en: "Wetland Park", ch: "濕地公園" }, day: 2, lat: 22.4707, lng: 114.0058, pos: { left: '38%', top: '18%' }, img: '天水圍.png',
+            eco: { 
+                en: "A world-class conservation area supporting SDG 15 and SDG 11. It provides a man-made habitat for endangered species like the Black-faced Spoonbill.", 
+                ch: "世界級保育區，支持 SDG 15 與 SDG 11。為黑臉琵鷺等瀕危物種提供人工棲息地並推廣生物多樣性教育。" 
+            },
+            filters: ["images/filter/filter_WetlandPark.png", "images/filter/filter_WetlandPark_2.png"], connectTo: '4', transport: 'Light Rail 705', transportColor: '#10b981',
+            transportDetail: {
+                en: `• Light Rail Route 705: Tin Shui Wai Loop
+        • Alight at Wetland Park Stop
+        • 3-minute walk to park entrance
+        • Connect with MTR Tin Shui Wai Station`,
+                ch: `• 輕鐵 705：天水圍循環線
+        • 下車站：濕地公園站
+        • 步行3分鐘到公園入口
+        • 可與港鐵天水圍站轉乘`
+            },
+            contentBlocks: [
+                { 
+                    heading: { en: "Main Attractions", ch: "主要遊覽項目" }, 
+                    items: [
+                        { name: { en: "Wetland Discovery Centre<br>Bird Hides & Observation Towers<br>Mangrove Boardwalk<br>Freshwater Wetlands Zone<br>Black-faced Spoonbill Habitat", ch: "濕地互動訪客中心<br>觀鳥屋及觀景塔<br>紅樹林浮橋<br>淡水濕區<br>黑臉琵鷺棲息區" } },
+                    ] 
+                },
+                { 
+                    heading: { en: "Local Flavor Recommendation", ch: "本地餐廳推薦" }, 
+                    items: [{ name: { en: "Wing Nin Noodle", ch: "永年士多" } }] 
+                },
+                { 
+                    heading: { en: "Photo Gallery", ch: "圖片瀏覽" },
+                    autoGallery: "Wetland/"   // 👉 只要寫資料夾路徑，不用照片名
+                }
+            ]
+        },
+        '4': {
+            name: { en: "Ping Shan Heritage Trail", ch: "屏山文物徑" }, 
+            day: 2, 
+            lat: 22.4452, 
+            lng: 114.0075, 
+            pos: { left: '55%', top: '35%' }, 
+            img: '屏山文物徑.png',
+            eco: { 
+                en: "Protects 700 years of Tang Clan history, aligning with SDG 11 goals to protect cultural heritage against urban growth.", 
+                ch: "保護鄧族 700 年歷史，符合 SDG 11 保護世界文化遺產的目標，確傳統不因城市擴張而消失。" 
+            },
+            filters: ["images/filter/filter_Pingshan.png", "images/filter/filter_Pingshan_2.png"],
+            connectTo: null,
+            transport: null,
+            transportColor: null,
+            transportDetail: {
+                en: `• Light Rail / MTR to Ping Shan & Tin Shui Wai area
+• Walkable heritage trail with historic monuments
+• Low-carbon, pedestrian-friendly route`,
+                ch: `• 輕鐵／港鐵前往屏山及天水圍區
+• 全程可步行之文物徑，多個歷史建築
+• 低碳無污染，適合步行慢遊`
+            },
+            audios: [
+                { 
+                    title: { ch: "簡介", en: "Introduction" },
+                    chFile: "audio/heritage_ch.mp3",
+                    enFile: "audio/heritage_en.mp3"
+                },
+                { 
+                    title: { ch: "故事 1", en: "Story 1" },
+                    chFile: "chin_story/chin_story1.mp3",
+                    enFile: "eng_story/eng_story1.mp3"
+                },
+                { 
+                    title: { ch: "故事 2", en: "Story 2" },
+                    chFile: "chin_story/chin_story2.mp3",
+                    enFile: "eng_story/eng_story2.mp3"
+                },
+                { 
+                    title: { ch: "故事 3", en: "Story 3" },
+                    chFile: "chin_story/chin_story3.mp3",
+                    enFile: "eng_story/eng_story3.mp3"
+                }
+            ],
+            contentBlocks: [
+                { heading: { en: "Local Flavor Recommendation", ch: "本地餐廳推薦" }, items: [{ name: { en: "Waso Cafe", ch: "華嫂冰室" } }] }
+            ]
+        },
+    }
+};
+
+let currentLang = 'ch';
+
+// ==================== 初始化 ====================
+window.addEventListener('load', () => {
+    initDynamicBackground();
+    initializeLanguage();
+    loadWhiteboardPhotos();
+    
+    // Setup Navigation
+    const navItems = document.querySelectorAll('.bottom-nav .list');
+    const indicator = document.querySelector('.nav-indicator');
+    
+    navItems.forEach(item => {
+        if (item.id === 'language-btn') return;
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            navItems.forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+            
+            const newPos = item.offsetLeft + (item.offsetWidth / 2) - (indicator.offsetWidth / 2);
+            indicator.style.transform = `translateX(${newPos}px)`;
+            
+            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(item.dataset.target).classList.add('active');
+
+            const guideSidebar = document.getElementById('guide-sidebar');
+            guideSidebar.style.display = item.dataset.target === 'guide-view' ? 'flex' : 'none';
+
+            if(item.dataset.target === 'guide-view') {
+                 setTimeout(centerMapInitial, 100);
+            }
+        });
+    });
+
+    const toggles = document.querySelectorAll('#guide-sidebar .sidebar-toggle-btn');
+    toggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+            toggles.forEach(t => t.classList.remove('active'));
+            toggle.classList.add('active');
+            const targetId = toggle.dataset.target;
+
+            if (targetId === 'map-viewport') {
+                document.getElementById('map-viewport').style.display = 'flex';
+                document.getElementById('itinerary-day-1').style.display = 'none';
+                document.getElementById('itinerary-day-2').style.display = 'none';
+                document.getElementById('itinerary-day-1').classList.remove('active');
+                document.getElementById('itinerary-day-2').classList.remove('active');
+            } else {
+                document.getElementById('map-viewport').style.display = 'none';
+                document.getElementById('itinerary-day-1').style.display = 'none';
+                document.getElementById('itinerary-day-2').style.display = 'none';
+                document.getElementById(targetId).style.display = 'block';
+                document.getElementById(targetId).classList.add('active');
+            }
+        });
+    });
+
+    document.querySelectorAll('.modal-close-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => e.target.closest('.custom-modal').classList.remove('active'));
+    });
+    
+    document.querySelectorAll('.info-trigger-btn').forEach(btn => {
+        btn.addEventListener('click', () => showInfoPanel(btn.dataset.action));
+    });
+
+    document.querySelectorAll('.bottom-nav .list').forEach(item => {
+        item.addEventListener('click', () => {
+            closeDetail();
+            closeAllModals();
+            ['itinerary-day-1', 'itinerary-day-2'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+                document.getElementById(id).classList.remove('active');
+            });
+            document.getElementById('map-viewport').style.display = 'flex';
+            document.querySelectorAll('.sidebar-toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.target === 'map-viewport') btn.classList.add('active');
+            });
+        });
+    });
+});
+
+function startJourney() {
+    const intro = document.getElementById('intro-screen');
+    const mainContent = document.getElementById('main-content');
+    const header = document.getElementById('main-header');
+    const nav = document.getElementById('main-nav');
+    const guideSidebar = document.getElementById('guide-sidebar');
+    
+    document.body.classList.add('journey-started');
+
+    intro.style.opacity = '0';
+    intro.style.visibility = 'hidden';
+    setTimeout(() => {
+        mainContent.style.display = 'block';
+        header.style.display = 'flex';
+        guideSidebar.style.display = 'none';
+        setTimeout(() => { header.style.opacity = '1'; }, 50);
+        nav.style.display = 'flex';
+        
+        const activeNav = document.querySelector('.bottom-nav .list.active');
+        const indicator = document.querySelector('.nav-indicator');
+        if (activeNav) {
+            const pos = activeNav.offsetLeft + (activeNav.offsetWidth / 2) - (indicator.offsetWidth / 2);
+            indicator.style.transform = `translateX(${pos}px)`;
+        }
+        
+        centerMapInitial();
+        initConnections();
+    }, 500);
+}
+
+function openStoryModal() {
+  const modal = document.getElementById('story-modal');
+  const content = document.getElementById('story-content');
+  if(window.currentStory) content.innerText = window.currentStory[currentLang];
+  modal.classList.add('active');
+}
+
+function closeAllModals() { document.querySelectorAll('.custom-modal').forEach(m => m.classList.remove('active')); }
+
+function initializeLanguage() {
+    const langButton = document.getElementById('language-btn');
+    langButton.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); langButton.classList.toggle('open'); });
+    document.querySelectorAll('.lang-option').forEach(option => {
+        option.addEventListener('click', () => { setLanguage(option.dataset.lang); langButton.classList.remove('open'); });
+    });
+    document.addEventListener('click', () => langButton.classList.remove('open'));
+    setLanguage('ch');
+}
+
+function setLanguage(lang) {
+    currentLang = lang;
+    const data = translations[lang];
+    
+    document.querySelectorAll('[data-translate]').forEach(el => {
+        const key = el.getAttribute('data-translate');
+        const value = key.split('.').reduce((o, i) => (o ? o[i] : null), data);
+        if (value) el.innerHTML = value; 
+    });
+    document.querySelectorAll('[data-translate-title]').forEach(el => {
+        const key = el.getAttribute('data-translate-title');
+        const value = key.split('.').reduce((o, i) => (o ? o[i] : null), data);
+        if (value) el.title = value;
+    });
+
+    const homeTarget = document.getElementById('home-content-target');
+    const content = data.home_content;
+    const sdgHTML = content.sdgs.map(sdg => {
+        const icon = sdg.id === 11 ? 'business-outline' : sdg.id === 12 ? 'git-compare-outline' : 'earth-outline';
+        return `<div class="flex items-start text-left gap-4 bg-emerald-50/80 border-l-4 border-emerald-500 p-4 rounded-lg mb-4"><ion-icon name="${icon}" class="text-3xl text-emerald-600 mt-1"></ion-icon><div class="text-gray-700"><strong>SDG ${sdg.id}</strong>: ${sdg.text}</div></div>`;
+    }).join('');
+    
+    homeTarget.innerHTML = `
+    <div class="home-text-container">
+        <h1 class="text-4xl md:text-5xl font-black text-center mb-8 leading-snug">${content.tagline}</h1>
+        ${content.intro.map(p => `<p class="text-lg text-gray-600 text-center mb-8">${p}</p>`).join('')}
+        <div class="mt-8">${sdgHTML}</div>
+    </div>
+    <div class="text-center mt-10 space-y-4 md:space-y-0 md:space-x-4">
+        <button onclick="openCarbonModal()" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-800 text-white rounded-full font-bold shadow-md hover:-translate-y-1 transition-transform"><ion-icon name="leaf-outline"></ion-icon>${content.button}</button>
+        <button onclick="document.getElementById('readme-modal').classList.add('active')" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-full font-bold shadow-md hover:-translate-y-1 transition-transform"><ion-icon name="document-text-outline"></ion-icon>${data.readme_button_text}</button>
+    </div>`;
+
+    buildMapCheckpoints();
+    buildTextItineraries();
+    initConnections();
+}
+
+function buildMapCheckpoints() {
+    const stage = document.getElementById('map-stage');
+    stage.querySelectorAll('.custom-spot-card').forEach(el => el.remove());
+    Object.entries(spotData.checkpoints).forEach(([id, cp]) => {
+        const card = document.createElement('div');
+        card.id = `spot-${id}`; card.className = 'custom-spot-card'; card.style.left = cp.pos.left; card.style.top = cp.pos.top;
+        if(cp.connectTo) card.dataset.connectTo = cp.connectTo;
+        if(cp.transport) card.dataset.transport = cp.transport;
+        if(cp.transportColor) card.dataset.transportColor = cp.transportColor;
+        card.onclick = () => openDetail(id);
+        card.innerHTML = `<img src="images/${cp.img}" alt="${cp.name[currentLang]}"><div class="spot-label-box"><p class="spot-name">${cp.name[currentLang]}</p></div>`;
+        stage.appendChild(card);
+    });
+}
+
+function buildTextItineraries() {
+    let d1Html = `<h1 class="text-3xl font-black text-emerald-900 mb-8">${translations[currentLang].guide_page.itinerary_title_day1}</h1>`;
+    let d2Html = `<h1 class="text-3xl font-black text-emerald-900 mb-8">${translations[currentLang].guide_page.itinerary_title_day2}</h1>`;
+    Object.values(spotData.checkpoints).forEach(cp => {
+        const item = `<div class="itinerary-item"><h3 class="text-xl font-bold text-emerald-800 mb-2">${cp.name[currentLang]}</h3><p>${cp.eco[currentLang]}</p></div>`;
+        if (cp.day === 1) d1Html += item;
+        if (cp.day === 2) d2Html += item;
+    });
+    document.getElementById('itinerary-day-1').innerHTML = d1Html;
+    document.getElementById('itinerary-day-2').innerHTML = d2Html;
+}
+
+function showInfoPanel(action) {
+    const modal = document.getElementById('info-modal');
+    const title = document.getElementById('info-panel-title');
+    const body = document.getElementById('info-panel-body');
+    const t = translations[currentLang].guide_page;
+    let html = '';
+
+    if (action === 'showHotels') {
+        title.innerText = t.panel_title_hotels;
+        spotData.hotels.forEach(h => html += `<div class="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-4"><strong class="text-lg text-emerald-900 block mb-1">${h.name[currentLang]}</strong><p class="text-gray-600 m-0 whitespace-pre-line">${h.desc[currentLang]}</p></div>`);
+    } else if (action === 'showTransport') {
+        title.innerText = t.panel_title_transport;
+
+        Object.entries(spotData.checkpoints).forEach(([id, cp]) => {
+            if (cp.connectTo && cp.transportDetail) {
+                const target = spotData.checkpoints[cp.connectTo];
+                html += `<div class="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-4"><strong class="text-lg text-emerald-900 block mb-2">${cp.name[currentLang]} → ${target.name[currentLang]}</strong><p class="text-gray-700 m-0 whitespace-pre-line leading-relaxed">${cp.transportDetail[currentLang]}</p></div>`;
+            }
+        });
+
+        if (currentLang === 'ch') {
+            html += `
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 mb-4">
+                <strong class="text-blue-800 block mb-2">天水圍嘉湖海逸酒店 → 屯門景點</strong>
+                <p class="m-0 text-gray-700">• 輕鐵：銀座站 → 天水圍站<br>• 屯馬線：天水圍 → 屯門站<br>• 轉 K51/K52 巴士前往大欖涌/黃金海岸<br>• 全程約 35–45 分鐘</p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-xl border border-green-200 mb-4">
+                <strong class="text-green-800 block mb-2">屯門貝爾特酒店 → 天水圍景點</strong>
+                <p class="m-0 text-gray-700">• 步行至屯門站，乘屯馬線往天水圍<br>• 輕鐵 705 往濕地公園 / 屏山<br>• 全程約 30–40 分鐘</p>
+            </div>`;
+        } else {
+            html += `
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 mb-4">
+                <strong class="text-blue-800 block mb-2">Harbour Plaza Resort City → Tuen Mun Attractions</strong>
+                <p class="m-0 text-gray-700">• Light Rail: Ginza Stop → Tin Shui Wai Station<br>• Tuen Ma Line: Tin Shui Wai → Tuen Mun<br>• Transfer to Bus K51/K52<br>• Journey time: 35–45 mins</p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-xl border border-green-200 mb-4">
+                <strong class="text-green-800 block mb-2">pentahotel Hong Kong → Tin Shui Wai Attractions</strong>
+                <p class="m-0 text-gray-700">• Walk to Tuen Mun Station, take Tuen Ma Line to Tin Shui Wai<br>• Light Rail 705 to Wetland Park / Ping Shan<br>• Journey time: 30–40 mins</p>
+            </div>`;
+        }
+    }
+    body.innerHTML = html;
+    modal.classList.add('active');
+}
+
+// ==================== 地圖拖拉與連線邏輯 ====================
+const mapViewport = document.getElementById('map-viewport');
+const mapContainer = document.getElementById('map-container');
+let scale = 1, pointX = 0, pointY = 0, start = { x: 0, y: 0 }, isPanning = false;
+
+function setTransform() { mapContainer.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`; }
+function centerMapInitial() {
+    const stageWidth = document.querySelector('.map-stage').offsetWidth;
+    pointX = (mapViewport.offsetWidth - stageWidth) / 2;
+    pointY = (mapViewport.offsetHeight - (stageWidth * 0.6)) / 2;
+    setTransform();
+}
+
+mapViewport.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.custom-spot-card') || e.target.closest('.sidebar-btn')) return; 
+    isPanning = true; start = { x: e.clientX - pointX, y: e.clientY - pointY };
+});
+window.addEventListener('mousemove', (e) => { if (isPanning) { pointX = e.clientX - start.x; pointY = e.clientY - start.y; setTransform(); } });
+window.addEventListener('mouseup', () => isPanning = false);
+
+mapViewport.addEventListener('wheel', (e) => {
+    if(document.querySelector('.page-view.active').id !== 'guide-view' || !document.getElementById('map-viewport').classList.contains('active')) return;
+    e.preventDefault();
+    const factor = -e.deltaY > 0 ? 1.1 : 0.9;
+    const rect = mapContainer.getBoundingClientRect();
+    const newScale = Math.min(Math.max(0.4, scale * factor), 3);
+    pointX -= ((e.clientX - rect.left) / scale) * (newScale - scale); 
+    pointY -= ((e.clientY - rect.top) / scale) * (newScale - scale); 
+    scale = newScale;
+    setTransform();
+}, { passive: false });
+
+let initialScale = 1, initialDistance = 0;
+mapViewport.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1 && !e.target.closest('.custom-spot-card')) {
+        isPanning = true; start = { x: e.touches[0].clientX - pointX, y: e.touches[0].clientY - pointY };
+    } else if (e.touches.length === 2) {
+        isPanning = false;
+        initialDistance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        initialScale = scale;
+    }
+});
+mapViewport.addEventListener('touchmove', (e) => {
+    if (!isPanning && e.touches.length !== 2) return;
+    if (e.touches.length === 1 && isPanning) { e.preventDefault(); pointX = e.touches[0].clientX - start.x; pointY = e.touches[0].clientY - start.y; } 
+    else if (e.touches.length === 2) { e.preventDefault(); const currentDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); scale = Math.min(Math.max(0.4, initialScale * (currentDist / initialDistance)), 3); }
+    setTransform();
+}, { passive: false });
+mapViewport.addEventListener('touchend', () => { isPanning = false; });
+
+function initConnections() {
+    const svg = document.getElementById('route-svg');
+    const stage = document.getElementById('map-stage');
+    if(!svg || !stage) return;
+    svg.innerHTML = '';
+    document.querySelectorAll('.transport-label').forEach(l => l.remove());
+    document.querySelectorAll('.custom-spot-card').forEach(card => {
+        const targetId = card.dataset.connectTo;
+        if (!targetId) return;
+        const targetCard = document.getElementById(`spot-${targetId}`);
+        if (!targetCard) return;
+        const x1 = parseFloat(card.style.left) * 10; const y1 = parseFloat(card.style.top) * 6;
+        const x2 = parseFloat(targetCard.style.left) * 10; const y2 = parseFloat(targetCard.style.top) * 6;
+        
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M${x1},${y1} L${x2},${y2}`); path.setAttribute("fill", "none");
+        path.setAttribute("stroke", card.dataset.transportColor || '#333'); path.setAttribute("stroke-width", "3"); path.setAttribute("stroke-dasharray", "10,10");
+        svg.appendChild(path);
+        
+        const label = document.createElement('div'); label.className = 'transport-label';
+        label.style.color = card.dataset.transportColor; label.style.borderColor = card.dataset.transportColor;
+        label.style.left = `${(parseFloat(card.style.left) + parseFloat(targetCard.style.left)) / 2}%`;
+        label.style.top = `${(parseFloat(card.style.top) + parseFloat(targetCard.style.top)) / 2}%`;
+        label.textContent = card.dataset.transport; stage.appendChild(label);
+    });
+}
+window.addEventListener('resize', initConnections);
+
+// ==================== 詳情頁 ====================
+let currentActiveSpotId = null;
+
+// ==================== 圖片輪播計時器（全域） ====================
+let sliderInterval = {};
+
+// ==================== 自動偵測資料夾圖片 ====================
+async function loadFolderImages(folderPath) {
+  const exts = ["jpg", "jpeg", "png", "webp"];
+  const images = [];
+  for (let i = 1; i <= 20; i++) {
+    for (const ext of exts) {
+      const src = `${folderPath}${i}.${ext}`;
+      try {
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = src;
+        });
+        images.push(src);
+        break;
+      } catch {}
+    }
+  }
+  return images;
+}
+
+// ==================== 啟動輪播 ====================
+function startGallerySlider(id, images) {
+  if (sliderInterval[id]) clearInterval(sliderInterval[id]);
+  const imgEl = document.getElementById(`gallery-img-${id}`);
+  const dotsEl = document.getElementById(`gallery-dots-${id}`);
+  let current = 0;
+
+  dotsEl.innerHTML = "";
+  images.forEach((_, i) => {
+    const dot = document.createElement("div");
+    dot.className = "w-2 h-2 rounded-full bg-white/60 transition cursor-pointer";
+    dot.onclick = () => {
+      current = i;
+      update();
+    };
+    dotsEl.appendChild(dot);
+  });
+
+  function update() {
+    const dots = dotsEl.querySelectorAll("div");
+    dots.forEach((d, i) => {
+      d.classList.toggle("bg-white", i === current);
+      d.classList.toggle("scale-125", i === current);
+    });
+    imgEl.src = images[current];
+  }
+
+  update();
+  sliderInterval[id] = setInterval(() => {
+    current = (current + 1) % images.length;
+    update();
+  }, 3000);
+}
+
+// ==================== 你原本的 openDetail（已改造） ====================
+function openDetail(id) {
+    currentActiveSpotId = id;
+    const data = spotData.checkpoints[id];
+    document.getElementById('detail-name').innerText = data.name[currentLang];
+    document.getElementById('detail-eco-text').innerText = data.eco[currentLang];
+    
+    const extraContainer = document.getElementById('detail-extra-container');
+    const specialContainer = document.getElementById('detail-special-action');
+    extraContainer.innerHTML = ''; specialContainer.innerHTML = '';
+
+    if (data.contentBlocks) {
+        data.contentBlocks.forEach(block => {
+
+            // ================== 一般項目 ==================
+            if (block.items) {
+                extraContainer.innerHTML += `
+                <div class="mb-6">
+                    <h4 class="text-xl font-bold text-emerald-600 mb-3">${block.heading[currentLang]}</h4>
+                    <div class="space-y-2">
+                        ${block.items.map(item => {
+                            if (item.isStory) {
+                                return `<div onclick="openStoryModal()" class="bg-amber-50 text-amber-800 px-4 py-3 rounded-lg font-bold cursor-pointer hover:bg-amber-100 transition">📖 ${item.name[currentLang]}</div>`;
+                            } else {
+                                return `<p class="text-gray-700 bg-white/60 px-4 py-2 rounded-lg border border-emerald-100"><strong>${item.name[currentLang]}</strong></p>`;
+                            }
+                        }).join('')}
+                    </div>
+                </div>`;
+            }
+
+            // ================== 🔥 自動資料夾圖片輪播 ==================
+            if (block.autoGallery) {
+                extraContainer.innerHTML += `
+                <div class="mb-6">
+                    <h4 class="text-xl font-bold text-emerald-600 mb-3">${block.heading[currentLang]}</h4>
+                    <div class="relative w-full h-64 md:h-72 rounded-xl overflow-hidden bg-gray-100">
+                        <img id="gallery-img-${id}" class="w-full h-full object-cover">
+                        <div id="gallery-dots-${id}" class="absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-10"></div>
+                    </div>
+                </div>`;
+
+                setTimeout(async () => {
+                    const imgs = await loadFolderImages(block.autoGallery);
+                    if (imgs.length > 0) startGallerySlider(id, imgs);
+                }, 100);
+            }
+
+        });
+    }
+    
+
+    if (data.story) window.currentStory = data.story;
+
+    if (data.audios) {
+        let audioHtml = `<div class="mb-6"><h4 class="text-xl font-bold text-emerald-600 mb-3">${translations[currentLang].guide_page.audio_guide_title}</h4>`;
+        data.audios.forEach(audio => {
+            const audioSrc = currentLang === 'ch' ? audio.chFile : audio.enFile;
+            audioHtml += `<div class="audio-guide bg-white/60 p-4 rounded-xl border border-emerald-100"><p class="font-bold text-gray-800 m-0">${audio.title[currentLang]}</p><audio controls src="${audioSrc}"></audio></div>`;
+        });
+        extraContainer.innerHTML += audioHtml + '</div>';
+    }
+
+    if (data.uploadLink) {
+        specialContainer.innerHTML = `<a href="${data.uploadLink}" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white rounded-full font-bold shadow-lg hover:-translate-y-1 transition"><ion-icon name="cloud-upload-outline"></ion-icon> <span>${translations[currentLang].guide_page.special_action_title}</span></a>`;
+    }
+
+    const detail = document.getElementById('detail-section');
+    detail.style.display = 'block';
+    setTimeout(() => detail.style.opacity = '1', 10);
+    
+    if (window.google && window.google.maps) {
+        new google.maps.StreetViewPanorama(document.getElementById("street-view"), { position: { lat: data.lat, lng: data.lng }, disableDefaultUI: true });
+    }
+}
+
+function closeDetail() {
+    currentActiveSpotId = null;
+    const detail = document.getElementById('detail-section');
+    detail.style.opacity = '0';
+    setTimeout(() => detail.style.display = 'none', 500);
+}
+
+// ==================== AR 相機與白板功能 (含社群專屬濾鏡邏輯) ====================
+let currentFilterIndex = 0; 
+let currentStream = null; 
+let currentFacingMode = 'environment'; 
+let capturedImageDataUrl = null;
+
+// 定義社群功能板塊的統一濾鏡 (指向 images/filter/ 文件夾)
+const communityFilters = [
+    'images/filter/filter_Reservior.png',
+    'images/filter/bridge.png',
+    'images/filter/filter_GoldenBeach.png',
+    'images/filter/house.png',
+    'images/filter/filter_WetlandPark.png',
+    'images/filter/bird.png',
+    'images/filter/filter_Pingshan.png',
+    'images/filter/filter_Pingshan_2.png'
+];
+
+const cameraModal = document.getElementById('camera-modal');
+const videoElement = document.getElementById('camera-video');
+const filterOverlay = document.getElementById('camera-filter-overlay');
+const successModal = document.getElementById('success-modal');
+
+function getActiveFilters() {
+    // 如果是從特定景點打開，加載該景點的濾鏡；如果是從社群面板打開 (currentActiveSpotId 為 null)，加載 communityFilters
+    const spot = spotData.checkpoints[currentActiveSpotId];
+    return (spot && spot.filters && spot.filters.length > 0) ? spot.filters : communityFilters;
+}
+
+function updateFilterDisplay() {
+    const filters = getActiveFilters();
+    filterOverlay.src = filters[currentFilterIndex];
+    filterOverlay.style.display = 'block';
+}
+
+function changeFilter(direction) {
+    const filters = getActiveFilters();
+    if (filters.length <= 1) return;
+    currentFilterIndex = (currentFilterIndex + direction + filters.length) % filters.length;
+    updateFilterDisplay();
+    filterOverlay.style.opacity = '0.5'; 
+    setTimeout(() => filterOverlay.style.opacity = '1', 150);
+}
+
+async function openCamera() {
+    try {
+        currentFilterIndex = 0; 
+        updateFilterDisplay();
+        cameraModal.style.display = 'flex'; 
+        successModal.style.display = 'none';
+        
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            await startStream();
+        } else {
+            handleCameraError();
+        }
+    } catch (err) { handleCameraError(); }
+}
+
+async function startStream() {
+    if (currentStream) currentStream.getTracks().forEach(track => track.stop());
+    currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    videoElement.srcObject = currentStream;
+    await new Promise(resolve => videoElement.onloadedmetadata = resolve);
+    videoElement.classList.toggle('mirror-video', currentFacingMode === 'user');
+}
+
+function handleCameraError() {
+    showToast("無法訪問相機，請上傳本地圖片");
+    closeCamera();
+    document.getElementById('fallback-file-input').click();
+}
+
+function handleFallbackUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        capturedImageDataUrl = e.target.result;
+        showSuccessModal();
+    };
+    reader.readAsDataURL(file);
+}
+
+function switchCamera() { currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user'; startStream(); }
+function closeCamera() {
+    if (currentStream) { currentStream.getTracks().forEach(track => track.stop()); currentStream = null; }
+    cameraModal.style.display = 'none'; successModal.style.display = 'none';
+}
+
+function takePhoto() {
+    try {
+        const canvas = document.createElement('canvas'); canvas.width = 750; canvas.height = 1000;
+        const ctx = canvas.getContext('2d');
+        const vWidth = videoElement.videoWidth; const vHeight = videoElement.videoHeight;
+        const targetRatio = 3/4; const vRatio = vWidth / vHeight;
+        let sx, sy, sWidth, sHeight;
+        
+        if (vRatio > targetRatio) { sHeight = vHeight; sWidth = vHeight * targetRatio; sx = (vWidth - sWidth) / 2; sy = 0; } 
+        else { sWidth = vWidth; sHeight = vWidth / targetRatio; sx = 0; sy = (vHeight - sHeight) / 2; }
+
+        if (currentFacingMode === 'user') { ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
+        ctx.filter = 'brightness(1.05) contrast(1.1)';
+        ctx.drawImage(videoElement, sx, sy, sWidth, sHeight, 0, 0, canvas.width, canvas.height);
+        if (currentFacingMode === 'user') ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        if (filterOverlay.style.display !== 'none' && filterOverlay.complete) { ctx.filter = 'none'; ctx.drawImage(filterOverlay, 0, 0, canvas.width, canvas.height); }
+        capturedImageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        showSuccessModal();
+    } catch (err) { showToast('拍照失敗，請重試'); }
+}
+
+function showSuccessModal() {
+    document.getElementById('success-img').src = capturedImageDataUrl;
+    successModal.style.display = 'flex'; cameraModal.style.display = 'none';
+    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, zIndex: 100002 });
+}
+function closeSuccessModal(isRetaking = false) { successModal.style.display = 'none'; if(isRetaking) openCamera(); }
+
+function downloadPhoto() {
+    if (!capturedImageDataUrl) return;
+    const a = document.createElement('a'); a.href = capturedImageDataUrl; a.download = `TuenTinPause-${Date.now()}.jpg`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast("下載成功！"); closeSuccessModal();
+}
+
+function sharePhotoToWhiteboard() {
+    if (!capturedImageDataUrl) return;
+    let photos = JSON.parse(localStorage.getItem('whiteboard_photos')) || [];
+    photos.unshift(capturedImageDataUrl); localStorage.setItem('whiteboard_photos', JSON.stringify(photos));
+    addPhotoToDOM(capturedImageDataUrl, true); showToast("成功分享至社群！"); closeSuccessModal();
+    document.querySelector('.bottom-nav .list[data-target="community-view"]').click();
+}
+
+function addPhotoToDOM(imageData, isNew = false) {
+  const whiteboard = document.getElementById('whiteboard');
+  const placeholder = document.getElementById('whiteboard-placeholder');
+  if (placeholder) placeholder.style.display = 'none';
+
+  const img = document.createElement('img');
+  img.src = imageData;
+  img.className = 'whiteboard-photo';
+  img.style.cursor = 'pointer';
+
+  // 点击打开预览
+  img.onclick = function () {
+    openPhotoPreview(imageData);
+  };
+
+  if (isNew) {
+    whiteboard.insertBefore(img, whiteboard.firstChild);
+  } else {
+    whiteboard.appendChild(img);
+  }
+}
+
+function loadWhiteboardPhotos() {
+    let photos = JSON.parse(localStorage.getItem('whiteboard_photos')) || [];
+    if (photos.length > 0) photos.forEach(photoData => addPhotoToDOM(photoData));
+}
+
+// ==================== 工具與動畫 ====================
+function initDynamicBackground() {
+    const container = document.getElementById('dynamic-bg');
+    if (!container) return;
+    container.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+        const cloud = document.createElement('div'); cloud.className = 'cloud';
+        cloud.style.width = `${160 + Math.random() * 140}px`; cloud.style.height = `${parseFloat(cloud.style.width) * 0.42}px`;
+        cloud.style.left = `-${80 + Math.random() * 200}px`; cloud.style.top = `${12 + Math.random() * 48}%`;
+        cloud.style.animationDuration = `${85 + Math.random() * 95}s`; cloud.style.animationDelay = `-${Math.random() * 120}s`;
+        cloud.style.opacity = `${0.65 + Math.random() * 0.3}`;
+        cloud.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 260 110" fill="#f8faf5"><ellipse cx="55" cy="65" rx="48" ry="30"/><ellipse cx="120" cy="48" rx="62" ry="38"/><ellipse cx="190" cy="67" rx="45" ry="29"/><ellipse cx="235" cy="72" rx="28" ry="22"/></svg>`;
+        container.appendChild(cloud);
+    }
+    const emojis = ['🍃', '🌿', '🪴', '🌱'];
+    for (let i = 0; i < 18; i++) {
+        const leaf = document.createElement('div'); leaf.className = 'leaf'; leaf.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        leaf.style.left = `${Math.random() * 100}%`; leaf.style.fontSize = `${16 + Math.random() * 22}px`;
+        leaf.style.animationDuration = `${22 + Math.random() * 20}s`; leaf.style.animationDelay = `-${Math.random() * 35}s`;
+        leaf.style.opacity = `${0.45 + Math.random() * 0.4}`;
+        leaf.style.filter = `hue-rotate(${Math.random() * 25 - 8}deg) saturate(1.2)`;
+        container.appendChild(leaf);
+    }
+}
+
+function showToast(msg) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div'); toast.className = 'toast-msg'; toast.innerText = msg;
+    container.appendChild(toast); setTimeout(() => toast.remove(), 3000);
+}
+
+function openCarbonModal() {
+  const modal = document.getElementById('carbon-modal');
+  if (modal) { modal.style.display = 'flex'; updateCarbonModalLang(); }
+}
+function closeCarbonModal() { document.getElementById('carbon-modal').style.display = 'none'; }
+function updateCarbonModalLang() {
+  document.querySelectorAll('#carbon-modal [data-translate]').forEach(el => {
+    if (translations[currentLang][el.dataset.translate]) el.textContent = translations[currentLang][el.dataset.translate];
+  });
+}
+function calculateCarbonFootprint() {
+  const type = document.getElementById('transport-type').value;
+  const dist = parseFloat(document.getElementById('travel-distance').value);
+  if (isNaN(dist) || dist < 0) return alert('請輸入正確距離');
+  const factors = { bus: 0.085, mtr: 0.035, taxi: 0.22, 'private-car': 0.18, walking: 0, biking: 0 };
+  const total = (dist * factors[type]).toFixed(2);
+  const text = document.getElementById('carbon-result-text');
+  text.textContent = total == 0 ? translations[currentLang].carbon_walking_biking : translations[currentLang].carbon_emission.replace('{emission}', total);
+  document.getElementById('carbon-result').style.display = 'block';
+}
+function resetCarbonCalculator() {
+  document.getElementById('transport-type').value = 'bus'; document.getElementById('travel-distance').value = '';
+  document.getElementById('carbon-result').style.display = 'none';
+}
+
+// ==================== 照片预览、下载、删除 ====================
+let currentPreviewData = '';
+
+function openPhotoPreview(dataUrl) {
+  currentPreviewData = dataUrl;
+  const modal = document.getElementById('photo-preview-modal');
+  const img = document.getElementById('preview-img');
+  img.src = dataUrl;
+  modal.style.display = 'flex';
+}
+
+function closePhotoPreview() {
+  document.getElementById('photo-preview-modal').style.display = 'none';
+  currentPreviewData = '';
+}
+
+// 下载当前预览照片
+document.getElementById('preview-download').onclick = function () {
+  if (!currentPreviewData) return;
+  const a = document.createElement('a');
+  a.href = currentPreviewData;
+  a.download = '屯天慢活-' + Date.now() + '.jpg';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+
+// 删除当前照片
+document.getElementById('preview-delete').onclick = function () {
+  if (!currentPreviewData) return;
+  if (!confirm('確定要刪除這張照片嗎？')) return;
+
+  let photos = JSON.parse(localStorage.getItem('whiteboard_photos')) || [];
+  photos = photos.filter(p => p !== currentPreviewData);
+  localStorage.setItem('whiteboard_photos', JSON.stringify(photos));
+
+  // 刷新白板
+  document.getElementById('whiteboard').innerHTML = '';
+  loadWhiteboardPhotos();
+
+  const placeholder = document.getElementById('whiteboard-placeholder');
+  if (photos.length === 0 && placeholder) {
+    placeholder.style.display = 'block';
+  }
+
+  closePhotoPreview();
+  showToast('已刪除照片');
+};
+
+// 关闭预览
+document.getElementById('preview-close').onclick = closePhotoPreview;
+document.getElementById('photo-preview-modal').onclick = function (e) {
+  if (e.target === this) closePhotoPreview();
+};
+
+// ==============================================
+// 自動加載資料夾圖片 + 自動輪播 + 圓點切換
+// ==============================================
+
+async function loadFolderImages(folderPath) {
+  const exts = ["jpg", "jpeg", "png", "webp"];
+  const images = [];
+
+  for (let i = 1; i <= 20; i++) {
+    for (const ext of exts) {
+      const src = `${folderPath}${i}.${ext}`;
+      try {
+        await testImage(src);
+        images.push(src);
+        break;
+      } catch {}
+    }
+  }
+  return images;
+}
+
+function testImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = resolve;
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function startGallerySlider(id, images) {
+  if (sliderInterval[id]) clearInterval(sliderInterval[id]);
+
+  const imgEl = document.getElementById(`gallery-img-${id}`);
+  const dotsEl = document.getElementById(`gallery-dots-${id}`);
+  let current = 0;
+
+  dotsEl.innerHTML = "";
+  images.forEach((_, i) => {
+    const dot = document.createElement("div");
+    dot.className = "w-2 h-2 rounded-full bg-white/50 transition hover:bg-white cursor-pointer";
+    dot.onclick = () => {
+      current = i;
+      update();
+    };
+    dotsEl.appendChild(dot);
+  });
+
+  function update() {
+    const dots = dotsEl.querySelectorAll("div");
+    dots.forEach((d, i) => {
+      d.classList.toggle("bg-white", i === current);
+      d.classList.toggle("scale-125", i === current);
+    });
+    imgEl.src = images[current];
+  }
+
+  update();
+  sliderInterval[id] = setInterval(() => {
+    current = (current + 1) % images.length;
+    update();
+  }, 3000);
+}
+</script>
+</body>
+</html>
